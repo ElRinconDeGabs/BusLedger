@@ -8,7 +8,7 @@ import { ui } from "@/lib/ui";
 import { CATS, type TxType } from "@/lib/categories";
 import { formatDay, today } from "@/lib/dates";
 import { useMe } from "@/lib/use-me";
-import { canVoid } from "@/lib/roles";
+import { canVoid, seesOrg } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
 type Busito = { id: number; name: string };
@@ -26,7 +26,7 @@ export default function TransaccionesPage() {
   const [typeFilter, setType] = useState("all");
   const [busFilter, setBus]   = useState("all");
   const [editing, setEditing] = useState<Transaction | null>(null);
-  const [editForm, setEdit]   = useState({ description: "", amount: "", type: "INGRESO" as TxType, category: "", date: "" });
+  const [editForm, setEdit]   = useState({ description: "", amount: "", type: "INGRESO" as TxType, category: "", date: "", busitoId: "" });
   const [saving, setSaving]   = useState(false);
   const [page, setPage]       = useState(1);
   const [total, setTotal]     = useState(0);
@@ -77,6 +77,12 @@ export default function TransaccionesPage() {
     else { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); }
   };
 
+  const restore = async (id: number) => {
+    const res = await fetch(`/api/transactions/${id}/void`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ restore: true }) });
+    if (res.ok) { toast.success("Restaurada"); await load(); }
+    else { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); }
+  };
+
   const upload = async (id: number, file: File | undefined) => {
     if (!file) return;
     const body = new FormData();
@@ -100,17 +106,18 @@ export default function TransaccionesPage() {
         </>
       )}
       {tx.voidedAt && <span className="text-xs text-danger">Anulada: {tx.voidReason}</span>}
+      {tx.voidedAt && me && canVoid(me.role) && <button onClick={() => void restore(tx.id)} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Restaurar</button>}
     </div>
   );
 
-  const openEdit = (tx: Transaction) => { setEditing(tx); setEdit({ description: tx.description, amount: String(tx.amount), type: tx.type, category: tx.category ?? "", date: tx.date.slice(0, 10) }); };
+  const openEdit = (tx: Transaction) => { setEditing(tx); setEdit({ description: tx.description, amount: String(tx.amount), type: tx.type, category: tx.category ?? "", date: tx.date.slice(0, 10), busitoId: String(tx.busito?.id ?? "") }); };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/transactions/${editing.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...editForm, amount: Number(editForm.amount), category: editForm.category || null }) });
+      const res = await fetch(`/api/transactions/${editing.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...editForm, amount: Number(editForm.amount), category: editForm.category || null, busitoId: editForm.busitoId === String(editing.busito?.id) ? undefined : Number(editForm.busitoId) }) });
       if (!res.ok) { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); return; }
       toast.success("Actualizada"); setEditing(null); await load();
     } finally { setSaving(false); }
@@ -300,6 +307,15 @@ export default function TransaccionesPage() {
                   {CATS[editForm.type].map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
               </div>
+              {me && seesOrg(me.role) && (
+                <div>
+                  <label className={ui.label}>Busito</label>
+                  <select value={editForm.busitoId} onChange={(e) => setEdit((f) => ({ ...f, busitoId: e.target.value }))} className={ui.select}>
+                    {!busitos.some((b) => String(b.id) === editForm.busitoId) && <option value={editForm.busitoId}>{editing.busito?.name} (de baja)</option>}
+                    {busitos.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                </div>
+              )}
               <div><label className={ui.label}>Fecha</label><input type="date" value={editForm.date} max={today()} onChange={(e) => setEdit((f) => ({ ...f, date: e.target.value }))} className={ui.input} /></div>
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={() => setEditing(null)} className={`${ui.btn.secondary} flex-1`}>Cancelar</button>

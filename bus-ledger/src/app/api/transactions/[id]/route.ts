@@ -5,6 +5,7 @@ import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory, type TxType } from "@/lib/categories";
 import { findTx } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
+import { seesOrg } from "@/lib/roles";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getUserContext(req);
@@ -58,6 +59,16 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       const date = new Date(String(body.date));
       if (isNaN(date.getTime())) return NextResponse.json({ error: "Fecha inválida" }, { status: 400 });
       updateData.date = date;
+    }
+
+    // Admin y contable pueden pasar el movimiento a otro busito de la organización
+    if (body.busitoId !== undefined && seesOrg(ctx.role)) {
+      const busitoId = parseId(body.busitoId);
+      const busito = busitoId
+        ? await prisma.busito.findFirst({ where: { id: busitoId, organizationId: ctx.organizationId, deletedAt: null }, select: { id: true } })
+        : null;
+      if (!busito) return NextResponse.json({ error: "Busito no válido" }, { status: 400 });
+      updateData.busitoId = busito.id;
     }
 
     const updated = await prisma.transaction.update({

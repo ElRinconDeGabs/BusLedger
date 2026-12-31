@@ -4,9 +4,9 @@ export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Admin", CONTABLE: "Con
 
 export const isRole = (v: unknown): v is Role => v === "ADMIN" || v === "USER" || v === "CONTABLE";
 
-// El contable ve y registra el dinero de toda la organización, pero no anula ni administra
+// El contable lleva las cuentas de toda la organización, pero no administra
 export const seesOrg = (role: Role) => role === "ADMIN" || role === "CONTABLE";
 export const canImport = seesOrg;
-// Nadie borra: solo el admin puede anular un movimiento, y queda en el historial
-export const canVoid = (role: Role) => role === "ADMIN";
+// Nadie borra: admin y contable anulan (y restauran), y queda en el historial
+export const canVoid = seesOrg;
 export const canEditBusitos = (role: Role) => role !== "CONTABLE";
