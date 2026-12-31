@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserContext } from "@/lib/server/getAuth";
 import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory } from "@/lib/categories";
-import { seesOrg } from "@/lib/roles";
+import { canReview, seesOrg } from "@/lib/roles";
 import { cleanText } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
 
@@ -45,17 +45,22 @@ export async function GET(req: NextRequest) {
 
     const orgFilter =
       seesOrg(ctx.role)
-        ? { busito: { organizationId: ctx.organizationId } }
+        ? { organizationId: ctx.organizationId }
         : { userId: ctx.userId };
 
     const typeFilter = typeParam ? normalizeType(typeParam) : null;
     const busitoId = busitoParam ? parseId(busitoParam) : null;
+    const reviewParam = url.searchParams.get("review");
 
     const where = {
       ...orgFilter,
       ...(Object.keys(dateFilter).length > 0 ? { date: dateFilter } : {}),
       ...(typeFilter ? { type: typeFilter } : {}),
       ...(busitoId ? { busitoId } : {}),
+      ...(busitoParam === "none" ? { busitoId: null } : {}),
+      ...(reviewParam && ["PENDIENTE", "REVISADO", "OBSERVADO"].includes(reviewParam) ? { review: reviewParam, voidedAt: null } : {}),
+      // Gastos vigentes que todavía no tienen factura
+      ...(url.searchParams.get("sinFactura") ? { type: "GASTO" as const, voidedAt: null, attachments: { none: {} } } : {}),
       ...(search ? { description: { contains: search, mode: "insensitive" as const } } : {}),
     };
 
@@ -91,8 +96,8 @@ export async function POST(req: NextRequest) {
     const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
     const { amount, description, type: rawType, busitoId: rawBusitoId, category, date: rawDate } = body;
 
-    if (!amount || !description || !rawType || !rawBusitoId) {
-      return NextResponse.json({ error: "Datos incompletos: amount, description, type y busitoId son requeridos" }, { status: 400 });
+    if (!amount || !description || !rawType) {
+      return NextResponse.json({ error: "Datos incompletos: amount, description y type son requeridos" }, { status: 400 });
     }
 
     const parsedAmount = parseAmount(amount);
@@ -118,7 +123,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Fecha inválida" }, { status: 400 });
     }
 
-    const busitoId = parseId(rawBusitoId);
+    // Solo quien ve toda la organización puede registrar sin busito
+    const busitoId = rawBusitoId ? parseId(rawBusitoId) : null;
     const busito = busitoId
       ? await prisma.busito.findFirst({
           where: {
@@ -129,7 +135,9 @@ export async function POST(req: NextRequest) {
           select: { id: true },
         })
       : null;
-    if (!busito) return NextResponse.json({ error: "Busito no válido o sin acceso" }, { status: 400 });
+    if (rawBusitoId ? !busito : !seesOrg(ctx.role)) {
+      return NextResponse.json({ error: "Busito no válido o sin acceso" }, { status: 400 });
+    }
 
     const closed = await closedError(ctx.organizationId, date);
     if (closed) return closed;
@@ -142,10 +150,11 @@ export async function POST(req: NextRequest) {
         category: category ? String(category) : null,
         date,
         userId: ctx.userId,
-        busitoId: busito.id,
+        busitoId: busito?.id ?? null,
+        organizationId: ctx.organizationId,
         vendor: cleanText(body.vendor),
         invoiceNumber: cleanText(body.invoiceNumber),
-        deductible: seesOrg(ctx.role) ? body.deductible !== false : true,
+        deductible: canReview(ctx.role) ? body.deductible !== false : true,
       },
       include: { busito: { select: { id: true, name: true } } },
     });

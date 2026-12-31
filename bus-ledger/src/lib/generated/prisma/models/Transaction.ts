@@ -31,6 +31,8 @@ export type TransactionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
   userId: number | null
   busitoId: number | null
+  organizationId: number | null
+  chargeId: number | null
   voidedById: number | null
 }
 
@@ -39,6 +41,8 @@ export type TransactionSumAggregateOutputType = {
   amount: runtime.Decimal | null
   userId: number | null
   busitoId: number | null
+  organizationId: number | null
+  chargeId: number | null
   voidedById: number | null
 }
 
@@ -52,6 +56,10 @@ export type TransactionMinAggregateOutputType = {
   createdAt: Date | null
   userId: number | null
   busitoId: number | null
+  organizationId: number | null
+  chargeId: number | null
+  review: string | null
+  reviewNote: string | null
   vendor: string | null
   invoiceNumber: string | null
   deductible: boolean | null
@@ -70,6 +78,10 @@ export type TransactionMaxAggregateOutputType = {
   createdAt: Date | null
   userId: number | null
   busitoId: number | null
+  organizationId: number | null
+  chargeId: number | null
+  review: string | null
+  reviewNote: string | null
   vendor: string | null
   invoiceNumber: string | null
   deductible: boolean | null
@@ -88,6 +100,10 @@ export type TransactionCountAggregateOutputType = {
   createdAt: number
   userId: number
   busitoId: number
+  organizationId: number
+  chargeId: number
+  review: number
+  reviewNote: number
   vendor: number
   invoiceNumber: number
   deductible: number
@@ -103,6 +119,8 @@ export type TransactionAvgAggregateInputType = {
   amount?: true
   userId?: true
   busitoId?: true
+  organizationId?: true
+  chargeId?: true
   voidedById?: true
 }
 
@@ -111,6 +129,8 @@ export type TransactionSumAggregateInputType = {
   amount?: true
   userId?: true
   busitoId?: true
+  organizationId?: true
+  chargeId?: true
   voidedById?: true
 }
 
@@ -124,6 +144,10 @@ export type TransactionMinAggregateInputType = {
   createdAt?: true
   userId?: true
   busitoId?: true
+  organizationId?: true
+  chargeId?: true
+  review?: true
+  reviewNote?: true
   vendor?: true
   invoiceNumber?: true
   deductible?: true
@@ -142,6 +166,10 @@ export type TransactionMaxAggregateInputType = {
   createdAt?: true
   userId?: true
   busitoId?: true
+  organizationId?: true
+  chargeId?: true
+  review?: true
+  reviewNote?: true
   vendor?: true
   invoiceNumber?: true
   deductible?: true
@@ -160,6 +188,10 @@ export type TransactionCountAggregateInputType = {
   createdAt?: true
   userId?: true
   busitoId?: true
+  organizationId?: true
+  chargeId?: true
+  review?: true
+  reviewNote?: true
   vendor?: true
   invoiceNumber?: true
   deductible?: true
@@ -264,7 +296,11 @@ export type TransactionGroupByOutputType = {
   date: Date
   createdAt: Date
   userId: number
-  busitoId: number
+  busitoId: number | null
+  organizationId: number
+  chargeId: number | null
+  review: string
+  reviewNote: string | null
   vendor: string | null
   invoiceNumber: string | null
   deductible: boolean
@@ -305,7 +341,11 @@ export type TransactionWhereInput = {
   date?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   userId?: Prisma.IntFilter<"Transaction"> | number
-  busitoId?: Prisma.IntFilter<"Transaction"> | number
+  busitoId?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  organizationId?: Prisma.IntFilter<"Transaction"> | number
+  chargeId?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  review?: Prisma.StringFilter<"Transaction"> | string
+  reviewNote?: Prisma.StringNullableFilter<"Transaction"> | string | null
   vendor?: Prisma.StringNullableFilter<"Transaction"> | string | null
   invoiceNumber?: Prisma.StringNullableFilter<"Transaction"> | string | null
   deductible?: Prisma.BoolFilter<"Transaction"> | boolean
@@ -313,7 +353,9 @@ export type TransactionWhereInput = {
   voidReason?: Prisma.StringNullableFilter<"Transaction"> | string | null
   voidedById?: Prisma.IntNullableFilter<"Transaction"> | number | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  busito?: Prisma.XOR<Prisma.BusitoScalarRelationFilter, Prisma.BusitoWhereInput>
+  busito?: Prisma.XOR<Prisma.BusitoNullableScalarRelationFilter, Prisma.BusitoWhereInput> | null
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  charge?: Prisma.XOR<Prisma.ChargeNullableScalarRelationFilter, Prisma.ChargeWhereInput> | null
   attachments?: Prisma.AttachmentListRelationFilter
   logs?: Prisma.TransactionLogListRelationFilter
 }
@@ -327,7 +369,11 @@ export type TransactionOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  busitoId?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  review?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   vendor?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   deductible?: Prisma.SortOrder
@@ -336,6 +382,8 @@ export type TransactionOrderByWithRelationInput = {
   voidedById?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   busito?: Prisma.BusitoOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
+  charge?: Prisma.ChargeOrderByWithRelationInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
   logs?: Prisma.TransactionLogOrderByRelationAggregateInput
 }
@@ -352,7 +400,11 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   userId?: Prisma.IntFilter<"Transaction"> | number
-  busitoId?: Prisma.IntFilter<"Transaction"> | number
+  busitoId?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  organizationId?: Prisma.IntFilter<"Transaction"> | number
+  chargeId?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  review?: Prisma.StringFilter<"Transaction"> | string
+  reviewNote?: Prisma.StringNullableFilter<"Transaction"> | string | null
   vendor?: Prisma.StringNullableFilter<"Transaction"> | string | null
   invoiceNumber?: Prisma.StringNullableFilter<"Transaction"> | string | null
   deductible?: Prisma.BoolFilter<"Transaction"> | boolean
@@ -360,7 +412,9 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   voidReason?: Prisma.StringNullableFilter<"Transaction"> | string | null
   voidedById?: Prisma.IntNullableFilter<"Transaction"> | number | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  busito?: Prisma.XOR<Prisma.BusitoScalarRelationFilter, Prisma.BusitoWhereInput>
+  busito?: Prisma.XOR<Prisma.BusitoNullableScalarRelationFilter, Prisma.BusitoWhereInput> | null
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  charge?: Prisma.XOR<Prisma.ChargeNullableScalarRelationFilter, Prisma.ChargeWhereInput> | null
   attachments?: Prisma.AttachmentListRelationFilter
   logs?: Prisma.TransactionLogListRelationFilter
 }, "id">
@@ -374,7 +428,11 @@ export type TransactionOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  busitoId?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  review?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   vendor?: Prisma.SortOrderInput | Prisma.SortOrder
   invoiceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   deductible?: Prisma.SortOrder
@@ -400,7 +458,11 @@ export type TransactionScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
   userId?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
-  busitoId?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
+  busitoId?: Prisma.IntNullableWithAggregatesFilter<"Transaction"> | number | null
+  organizationId?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
+  chargeId?: Prisma.IntNullableWithAggregatesFilter<"Transaction"> | number | null
+  review?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
+  reviewNote?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   vendor?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   invoiceNumber?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   deductible?: Prisma.BoolWithAggregatesFilter<"Transaction"> | boolean
@@ -416,6 +478,8 @@ export type TransactionCreateInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -423,7 +487,9 @@ export type TransactionCreateInput = {
   voidReason?: string | null
   voidedById?: number | null
   user: Prisma.UserCreateNestedOneWithoutTransactionsInput
-  busito: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutTransactionsInput
+  charge?: Prisma.ChargeCreateNestedOneWithoutPaymentsInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTransactionInput
   logs?: Prisma.TransactionLogCreateNestedManyWithoutTransactionInput
 }
@@ -437,7 +503,11 @@ export type TransactionUncheckedCreateInput = {
   date?: Date | string
   createdAt?: Date | string
   userId: number
-  busitoId: number
+  busitoId?: number | null
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -455,6 +525,8 @@ export type TransactionUpdateInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -462,7 +534,9 @@ export type TransactionUpdateInput = {
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   user?: Prisma.UserUpdateOneRequiredWithoutTransactionsNestedInput
-  busito?: Prisma.BusitoUpdateOneRequiredWithoutTransactionsNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutTransactionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTransactionsNestedInput
+  charge?: Prisma.ChargeUpdateOneWithoutPaymentsNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTransactionNestedInput
   logs?: Prisma.TransactionLogUpdateManyWithoutTransactionNestedInput
 }
@@ -476,7 +550,11 @@ export type TransactionUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.IntFieldUpdateOperationsInput | number
-  busitoId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -496,7 +574,11 @@ export type TransactionCreateManyInput = {
   date?: Date | string
   createdAt?: Date | string
   userId: number
-  busitoId: number
+  busitoId?: number | null
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -512,6 +594,8 @@ export type TransactionUpdateManyMutationInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -529,7 +613,11 @@ export type TransactionUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.IntFieldUpdateOperationsInput | number
-  busitoId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -558,6 +646,10 @@ export type TransactionCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   busitoId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrder
+  review?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   invoiceNumber?: Prisma.SortOrder
   deductible?: Prisma.SortOrder
@@ -571,6 +663,8 @@ export type TransactionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   busitoId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrder
   voidedById?: Prisma.SortOrder
 }
 
@@ -584,6 +678,10 @@ export type TransactionMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   busitoId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrder
+  review?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   invoiceNumber?: Prisma.SortOrder
   deductible?: Prisma.SortOrder
@@ -602,6 +700,10 @@ export type TransactionMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   busitoId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrder
+  review?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrder
   vendor?: Prisma.SortOrder
   invoiceNumber?: Prisma.SortOrder
   deductible?: Prisma.SortOrder
@@ -615,12 +717,56 @@ export type TransactionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   busitoId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  chargeId?: Prisma.SortOrder
   voidedById?: Prisma.SortOrder
 }
 
 export type TransactionScalarRelationFilter = {
   is?: Prisma.TransactionWhereInput
   isNot?: Prisma.TransactionWhereInput
+}
+
+export type TransactionCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutOrganizationInput, Prisma.TransactionUncheckedCreateWithoutOrganizationInput> | Prisma.TransactionCreateWithoutOrganizationInput[] | Prisma.TransactionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutOrganizationInput | Prisma.TransactionCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.TransactionCreateManyOrganizationInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutOrganizationInput, Prisma.TransactionUncheckedCreateWithoutOrganizationInput> | Prisma.TransactionCreateWithoutOrganizationInput[] | Prisma.TransactionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutOrganizationInput | Prisma.TransactionCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.TransactionCreateManyOrganizationInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutOrganizationInput, Prisma.TransactionUncheckedCreateWithoutOrganizationInput> | Prisma.TransactionCreateWithoutOrganizationInput[] | Prisma.TransactionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutOrganizationInput | Prisma.TransactionCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.TransactionUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.TransactionCreateManyOrganizationInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.TransactionUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutOrganizationInput | Prisma.TransactionUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutOrganizationInput, Prisma.TransactionUncheckedCreateWithoutOrganizationInput> | Prisma.TransactionCreateWithoutOrganizationInput[] | Prisma.TransactionUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutOrganizationInput | Prisma.TransactionCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.TransactionUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.TransactionCreateManyOrganizationInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.TransactionUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutOrganizationInput | Prisma.TransactionUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
 }
 
 export type TransactionCreateNestedManyWithoutUserInput = {
@@ -751,6 +897,144 @@ export type TransactionUpdateOneRequiredWithoutLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TransactionUpdateToOneWithWhereWithoutLogsInput, Prisma.TransactionUpdateWithoutLogsInput>, Prisma.TransactionUncheckedUpdateWithoutLogsInput>
 }
 
+export type TransactionCreateNestedManyWithoutChargeInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutChargeInput, Prisma.TransactionUncheckedCreateWithoutChargeInput> | Prisma.TransactionCreateWithoutChargeInput[] | Prisma.TransactionUncheckedCreateWithoutChargeInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutChargeInput | Prisma.TransactionCreateOrConnectWithoutChargeInput[]
+  createMany?: Prisma.TransactionCreateManyChargeInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUncheckedCreateNestedManyWithoutChargeInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutChargeInput, Prisma.TransactionUncheckedCreateWithoutChargeInput> | Prisma.TransactionCreateWithoutChargeInput[] | Prisma.TransactionUncheckedCreateWithoutChargeInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutChargeInput | Prisma.TransactionCreateOrConnectWithoutChargeInput[]
+  createMany?: Prisma.TransactionCreateManyChargeInputEnvelope
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+}
+
+export type TransactionUpdateManyWithoutChargeNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutChargeInput, Prisma.TransactionUncheckedCreateWithoutChargeInput> | Prisma.TransactionCreateWithoutChargeInput[] | Prisma.TransactionUncheckedCreateWithoutChargeInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutChargeInput | Prisma.TransactionCreateOrConnectWithoutChargeInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutChargeInput | Prisma.TransactionUpsertWithWhereUniqueWithoutChargeInput[]
+  createMany?: Prisma.TransactionCreateManyChargeInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutChargeInput | Prisma.TransactionUpdateWithWhereUniqueWithoutChargeInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutChargeInput | Prisma.TransactionUpdateManyWithWhereWithoutChargeInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionUncheckedUpdateManyWithoutChargeNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionCreateWithoutChargeInput, Prisma.TransactionUncheckedCreateWithoutChargeInput> | Prisma.TransactionCreateWithoutChargeInput[] | Prisma.TransactionUncheckedCreateWithoutChargeInput[]
+  connectOrCreate?: Prisma.TransactionCreateOrConnectWithoutChargeInput | Prisma.TransactionCreateOrConnectWithoutChargeInput[]
+  upsert?: Prisma.TransactionUpsertWithWhereUniqueWithoutChargeInput | Prisma.TransactionUpsertWithWhereUniqueWithoutChargeInput[]
+  createMany?: Prisma.TransactionCreateManyChargeInputEnvelope
+  set?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  disconnect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  delete?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  connect?: Prisma.TransactionWhereUniqueInput | Prisma.TransactionWhereUniqueInput[]
+  update?: Prisma.TransactionUpdateWithWhereUniqueWithoutChargeInput | Prisma.TransactionUpdateWithWhereUniqueWithoutChargeInput[]
+  updateMany?: Prisma.TransactionUpdateManyWithWhereWithoutChargeInput | Prisma.TransactionUpdateManyWithWhereWithoutChargeInput[]
+  deleteMany?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+}
+
+export type TransactionCreateWithoutOrganizationInput = {
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description: string
+  type: $Enums.TransactionType
+  category?: string | null
+  date?: Date | string
+  createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
+  vendor?: string | null
+  invoiceNumber?: string | null
+  deductible?: boolean
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  voidedById?: number | null
+  user: Prisma.UserCreateNestedOneWithoutTransactionsInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  charge?: Prisma.ChargeCreateNestedOneWithoutPaymentsInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTransactionInput
+  logs?: Prisma.TransactionLogCreateNestedManyWithoutTransactionInput
+}
+
+export type TransactionUncheckedCreateWithoutOrganizationInput = {
+  id?: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description: string
+  type: $Enums.TransactionType
+  category?: string | null
+  date?: Date | string
+  createdAt?: Date | string
+  userId: number
+  busitoId?: number | null
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
+  vendor?: string | null
+  invoiceNumber?: string | null
+  deductible?: boolean
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  voidedById?: number | null
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTransactionInput
+  logs?: Prisma.TransactionLogUncheckedCreateNestedManyWithoutTransactionInput
+}
+
+export type TransactionCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutOrganizationInput, Prisma.TransactionUncheckedCreateWithoutOrganizationInput>
+}
+
+export type TransactionCreateManyOrganizationInputEnvelope = {
+  data: Prisma.TransactionCreateManyOrganizationInput | Prisma.TransactionCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type TransactionUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutOrganizationInput, Prisma.TransactionUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutOrganizationInput, Prisma.TransactionUncheckedCreateWithoutOrganizationInput>
+}
+
+export type TransactionUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutOrganizationInput, Prisma.TransactionUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type TransactionUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.TransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type TransactionScalarWhereInput = {
+  AND?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+  OR?: Prisma.TransactionScalarWhereInput[]
+  NOT?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
+  id?: Prisma.IntFilter<"Transaction"> | number
+  amount?: Prisma.DecimalFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFilter<"Transaction"> | string
+  type?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
+  category?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  date?: Prisma.DateTimeFilter<"Transaction"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
+  userId?: Prisma.IntFilter<"Transaction"> | number
+  busitoId?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  organizationId?: Prisma.IntFilter<"Transaction"> | number
+  chargeId?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  review?: Prisma.StringFilter<"Transaction"> | string
+  reviewNote?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  vendor?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  invoiceNumber?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  deductible?: Prisma.BoolFilter<"Transaction"> | boolean
+  voidedAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  voidReason?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  voidedById?: Prisma.IntNullableFilter<"Transaction"> | number | null
+}
+
 export type TransactionCreateWithoutUserInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
@@ -758,13 +1042,17 @@ export type TransactionCreateWithoutUserInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
   voidedAt?: Date | string | null
   voidReason?: string | null
   voidedById?: number | null
-  busito: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutTransactionsInput
+  charge?: Prisma.ChargeCreateNestedOneWithoutPaymentsInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTransactionInput
   logs?: Prisma.TransactionLogCreateNestedManyWithoutTransactionInput
 }
@@ -777,7 +1065,11 @@ export type TransactionUncheckedCreateWithoutUserInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
-  busitoId: number
+  busitoId?: number | null
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -814,27 +1106,6 @@ export type TransactionUpdateManyWithWhereWithoutUserInput = {
   data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutUserInput>
 }
 
-export type TransactionScalarWhereInput = {
-  AND?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
-  OR?: Prisma.TransactionScalarWhereInput[]
-  NOT?: Prisma.TransactionScalarWhereInput | Prisma.TransactionScalarWhereInput[]
-  id?: Prisma.IntFilter<"Transaction"> | number
-  amount?: Prisma.DecimalFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  description?: Prisma.StringFilter<"Transaction"> | string
-  type?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
-  category?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  date?: Prisma.DateTimeFilter<"Transaction"> | Date | string
-  createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
-  userId?: Prisma.IntFilter<"Transaction"> | number
-  busitoId?: Prisma.IntFilter<"Transaction"> | number
-  vendor?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  invoiceNumber?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  deductible?: Prisma.BoolFilter<"Transaction"> | boolean
-  voidedAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
-  voidReason?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  voidedById?: Prisma.IntNullableFilter<"Transaction"> | number | null
-}
-
 export type TransactionCreateWithoutBusitoInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
@@ -842,6 +1113,8 @@ export type TransactionCreateWithoutBusitoInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -849,6 +1122,8 @@ export type TransactionCreateWithoutBusitoInput = {
   voidReason?: string | null
   voidedById?: number | null
   user: Prisma.UserCreateNestedOneWithoutTransactionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutTransactionsInput
+  charge?: Prisma.ChargeCreateNestedOneWithoutPaymentsInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTransactionInput
   logs?: Prisma.TransactionLogCreateNestedManyWithoutTransactionInput
 }
@@ -862,6 +1137,10 @@ export type TransactionUncheckedCreateWithoutBusitoInput = {
   date?: Date | string
   createdAt?: Date | string
   userId: number
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -905,6 +1184,8 @@ export type TransactionCreateWithoutAttachmentsInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -912,7 +1193,9 @@ export type TransactionCreateWithoutAttachmentsInput = {
   voidReason?: string | null
   voidedById?: number | null
   user: Prisma.UserCreateNestedOneWithoutTransactionsInput
-  busito: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutTransactionsInput
+  charge?: Prisma.ChargeCreateNestedOneWithoutPaymentsInput
   logs?: Prisma.TransactionLogCreateNestedManyWithoutTransactionInput
 }
 
@@ -925,7 +1208,11 @@ export type TransactionUncheckedCreateWithoutAttachmentsInput = {
   date?: Date | string
   createdAt?: Date | string
   userId: number
-  busitoId: number
+  busitoId?: number | null
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -958,6 +1245,8 @@ export type TransactionUpdateWithoutAttachmentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -965,7 +1254,9 @@ export type TransactionUpdateWithoutAttachmentsInput = {
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   user?: Prisma.UserUpdateOneRequiredWithoutTransactionsNestedInput
-  busito?: Prisma.BusitoUpdateOneRequiredWithoutTransactionsNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutTransactionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTransactionsNestedInput
+  charge?: Prisma.ChargeUpdateOneWithoutPaymentsNestedInput
   logs?: Prisma.TransactionLogUpdateManyWithoutTransactionNestedInput
 }
 
@@ -978,7 +1269,11 @@ export type TransactionUncheckedUpdateWithoutAttachmentsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.IntFieldUpdateOperationsInput | number
-  busitoId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -995,6 +1290,8 @@ export type TransactionCreateWithoutLogsInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -1002,7 +1299,9 @@ export type TransactionCreateWithoutLogsInput = {
   voidReason?: string | null
   voidedById?: number | null
   user: Prisma.UserCreateNestedOneWithoutTransactionsInput
-  busito: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutTransactionsInput
+  charge?: Prisma.ChargeCreateNestedOneWithoutPaymentsInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTransactionInput
 }
 
@@ -1015,7 +1314,11 @@ export type TransactionUncheckedCreateWithoutLogsInput = {
   date?: Date | string
   createdAt?: Date | string
   userId: number
-  busitoId: number
+  busitoId?: number | null
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -1048,6 +1351,8 @@ export type TransactionUpdateWithoutLogsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1055,7 +1360,9 @@ export type TransactionUpdateWithoutLogsInput = {
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   user?: Prisma.UserUpdateOneRequiredWithoutTransactionsNestedInput
-  busito?: Prisma.BusitoUpdateOneRequiredWithoutTransactionsNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutTransactionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTransactionsNestedInput
+  charge?: Prisma.ChargeUpdateOneWithoutPaymentsNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTransactionNestedInput
 }
 
@@ -1068,7 +1375,11 @@ export type TransactionUncheckedUpdateWithoutLogsInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.IntFieldUpdateOperationsInput | number
-  busitoId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1076,6 +1387,164 @@ export type TransactionUncheckedUpdateWithoutLogsInput = {
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTransactionNestedInput
+}
+
+export type TransactionCreateWithoutChargeInput = {
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description: string
+  type: $Enums.TransactionType
+  category?: string | null
+  date?: Date | string
+  createdAt?: Date | string
+  review?: string
+  reviewNote?: string | null
+  vendor?: string | null
+  invoiceNumber?: string | null
+  deductible?: boolean
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  voidedById?: number | null
+  user: Prisma.UserCreateNestedOneWithoutTransactionsInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutTransactionsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutTransactionsInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTransactionInput
+  logs?: Prisma.TransactionLogCreateNestedManyWithoutTransactionInput
+}
+
+export type TransactionUncheckedCreateWithoutChargeInput = {
+  id?: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description: string
+  type: $Enums.TransactionType
+  category?: string | null
+  date?: Date | string
+  createdAt?: Date | string
+  userId: number
+  busitoId?: number | null
+  organizationId: number
+  review?: string
+  reviewNote?: string | null
+  vendor?: string | null
+  invoiceNumber?: string | null
+  deductible?: boolean
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  voidedById?: number | null
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTransactionInput
+  logs?: Prisma.TransactionLogUncheckedCreateNestedManyWithoutTransactionInput
+}
+
+export type TransactionCreateOrConnectWithoutChargeInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutChargeInput, Prisma.TransactionUncheckedCreateWithoutChargeInput>
+}
+
+export type TransactionCreateManyChargeInputEnvelope = {
+  data: Prisma.TransactionCreateManyChargeInput | Prisma.TransactionCreateManyChargeInput[]
+  skipDuplicates?: boolean
+}
+
+export type TransactionUpsertWithWhereUniqueWithoutChargeInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.TransactionUpdateWithoutChargeInput, Prisma.TransactionUncheckedUpdateWithoutChargeInput>
+  create: Prisma.XOR<Prisma.TransactionCreateWithoutChargeInput, Prisma.TransactionUncheckedCreateWithoutChargeInput>
+}
+
+export type TransactionUpdateWithWhereUniqueWithoutChargeInput = {
+  where: Prisma.TransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.TransactionUpdateWithoutChargeInput, Prisma.TransactionUncheckedUpdateWithoutChargeInput>
+}
+
+export type TransactionUpdateManyWithWhereWithoutChargeInput = {
+  where: Prisma.TransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.TransactionUpdateManyMutationInput, Prisma.TransactionUncheckedUpdateManyWithoutChargeInput>
+}
+
+export type TransactionCreateManyOrganizationInput = {
+  id?: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description: string
+  type: $Enums.TransactionType
+  category?: string | null
+  date?: Date | string
+  createdAt?: Date | string
+  userId: number
+  busitoId?: number | null
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
+  vendor?: string | null
+  invoiceNumber?: string | null
+  deductible?: boolean
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  voidedById?: number | null
+}
+
+export type TransactionUpdateWithoutOrganizationInput = {
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  user?: Prisma.UserUpdateOneRequiredWithoutTransactionsNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutTransactionsNestedInput
+  charge?: Prisma.ChargeUpdateOneWithoutPaymentsNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTransactionNestedInput
+  logs?: Prisma.TransactionLogUpdateManyWithoutTransactionNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTransactionNestedInput
+  logs?: Prisma.TransactionLogUncheckedUpdateManyWithoutTransactionNestedInput
+}
+
+export type TransactionUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type TransactionCreateManyUserInput = {
@@ -1086,7 +1555,11 @@ export type TransactionCreateManyUserInput = {
   category?: string | null
   date?: Date | string
   createdAt?: Date | string
-  busitoId: number
+  busitoId?: number | null
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -1102,13 +1575,17 @@ export type TransactionUpdateWithoutUserInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  busito?: Prisma.BusitoUpdateOneRequiredWithoutTransactionsNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutTransactionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTransactionsNestedInput
+  charge?: Prisma.ChargeUpdateOneWithoutPaymentsNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTransactionNestedInput
   logs?: Prisma.TransactionLogUpdateManyWithoutTransactionNestedInput
 }
@@ -1121,7 +1598,11 @@ export type TransactionUncheckedUpdateWithoutUserInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  busitoId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1140,7 +1621,11 @@ export type TransactionUncheckedUpdateManyWithoutUserInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  busitoId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1158,6 +1643,10 @@ export type TransactionCreateManyBusitoInput = {
   date?: Date | string
   createdAt?: Date | string
   userId: number
+  organizationId: number
+  chargeId?: number | null
+  review?: string
+  reviewNote?: string | null
   vendor?: string | null
   invoiceNumber?: string | null
   deductible?: boolean
@@ -1173,6 +1662,8 @@ export type TransactionUpdateWithoutBusitoInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1180,6 +1671,8 @@ export type TransactionUpdateWithoutBusitoInput = {
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   user?: Prisma.UserUpdateOneRequiredWithoutTransactionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTransactionsNestedInput
+  charge?: Prisma.ChargeUpdateOneWithoutPaymentsNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTransactionNestedInput
   logs?: Prisma.TransactionLogUpdateManyWithoutTransactionNestedInput
 }
@@ -1193,6 +1686,10 @@ export type TransactionUncheckedUpdateWithoutBusitoInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1212,6 +1709,97 @@ export type TransactionUncheckedUpdateManyWithoutBusitoInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  chargeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+}
+
+export type TransactionCreateManyChargeInput = {
+  id?: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description: string
+  type: $Enums.TransactionType
+  category?: string | null
+  date?: Date | string
+  createdAt?: Date | string
+  userId: number
+  busitoId?: number | null
+  organizationId: number
+  review?: string
+  reviewNote?: string | null
+  vendor?: string | null
+  invoiceNumber?: string | null
+  deductible?: boolean
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  voidedById?: number | null
+}
+
+export type TransactionUpdateWithoutChargeInput = {
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  user?: Prisma.UserUpdateOneRequiredWithoutTransactionsNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutTransactionsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutTransactionsNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTransactionNestedInput
+  logs?: Prisma.TransactionLogUpdateManyWithoutTransactionNestedInput
+}
+
+export type TransactionUncheckedUpdateWithoutChargeInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTransactionNestedInput
+  logs?: Prisma.TransactionLogUncheckedUpdateManyWithoutTransactionNestedInput
+}
+
+export type TransactionUncheckedUpdateManyWithoutChargeInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  review?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   vendor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deductible?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1270,6 +1858,10 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   userId?: boolean
   busitoId?: boolean
+  organizationId?: boolean
+  chargeId?: boolean
+  review?: boolean
+  reviewNote?: boolean
   vendor?: boolean
   invoiceNumber?: boolean
   deductible?: boolean
@@ -1277,7 +1869,9 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   voidReason?: boolean
   voidedById?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  busito?: boolean | Prisma.BusitoDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Transaction$busitoArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  charge?: boolean | Prisma.Transaction$chargeArgs<ExtArgs>
   attachments?: boolean | Prisma.Transaction$attachmentsArgs<ExtArgs>
   logs?: boolean | Prisma.Transaction$logsArgs<ExtArgs>
   _count?: boolean | Prisma.TransactionCountOutputTypeDefaultArgs<ExtArgs>
@@ -1293,6 +1887,10 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   userId?: boolean
   busitoId?: boolean
+  organizationId?: boolean
+  chargeId?: boolean
+  review?: boolean
+  reviewNote?: boolean
   vendor?: boolean
   invoiceNumber?: boolean
   deductible?: boolean
@@ -1300,7 +1898,9 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   voidReason?: boolean
   voidedById?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  busito?: boolean | Prisma.BusitoDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Transaction$busitoArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  charge?: boolean | Prisma.Transaction$chargeArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
 export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1313,6 +1913,10 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   userId?: boolean
   busitoId?: boolean
+  organizationId?: boolean
+  chargeId?: boolean
+  review?: boolean
+  reviewNote?: boolean
   vendor?: boolean
   invoiceNumber?: boolean
   deductible?: boolean
@@ -1320,7 +1924,9 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   voidReason?: boolean
   voidedById?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  busito?: boolean | Prisma.BusitoDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Transaction$busitoArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  charge?: boolean | Prisma.Transaction$chargeArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
 export type TransactionSelectScalar = {
@@ -1333,6 +1939,10 @@ export type TransactionSelectScalar = {
   createdAt?: boolean
   userId?: boolean
   busitoId?: boolean
+  organizationId?: boolean
+  chargeId?: boolean
+  review?: boolean
+  reviewNote?: boolean
   vendor?: boolean
   invoiceNumber?: boolean
   deductible?: boolean
@@ -1341,28 +1951,36 @@ export type TransactionSelectScalar = {
   voidedById?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "description" | "type" | "category" | "date" | "createdAt" | "userId" | "busitoId" | "vendor" | "invoiceNumber" | "deductible" | "voidedAt" | "voidReason" | "voidedById", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "description" | "type" | "category" | "date" | "createdAt" | "userId" | "busitoId" | "organizationId" | "chargeId" | "review" | "reviewNote" | "vendor" | "invoiceNumber" | "deductible" | "voidedAt" | "voidReason" | "voidedById", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  busito?: boolean | Prisma.BusitoDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Transaction$busitoArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  charge?: boolean | Prisma.Transaction$chargeArgs<ExtArgs>
   attachments?: boolean | Prisma.Transaction$attachmentsArgs<ExtArgs>
   logs?: boolean | Prisma.Transaction$logsArgs<ExtArgs>
   _count?: boolean | Prisma.TransactionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  busito?: boolean | Prisma.BusitoDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Transaction$busitoArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  charge?: boolean | Prisma.Transaction$chargeArgs<ExtArgs>
 }
 export type TransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  busito?: boolean | Prisma.BusitoDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Transaction$busitoArgs<ExtArgs>
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  charge?: boolean | Prisma.Transaction$chargeArgs<ExtArgs>
 }
 
 export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Transaction"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    busito: Prisma.$BusitoPayload<ExtArgs>
+    busito: Prisma.$BusitoPayload<ExtArgs> | null
+    organization: Prisma.$OrganizationPayload<ExtArgs>
+    charge: Prisma.$ChargePayload<ExtArgs> | null
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
     logs: Prisma.$TransactionLogPayload<ExtArgs>[]
   }
@@ -1375,7 +1993,11 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     date: Date
     createdAt: Date
     userId: number
-    busitoId: number
+    busitoId: number | null
+    organizationId: number
+    chargeId: number | null
+    review: string
+    reviewNote: string | null
     vendor: string | null
     invoiceNumber: string | null
     deductible: boolean
@@ -1777,7 +2399,9 @@ readonly fields: TransactionFieldRefs;
 export interface Prisma__TransactionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  busito<T extends Prisma.BusitoDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusitoDefaultArgs<ExtArgs>>): Prisma.Prisma__BusitoClient<runtime.Types.Result.GetResult<Prisma.$BusitoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  busito<T extends Prisma.Transaction$busitoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$busitoArgs<ExtArgs>>): Prisma.Prisma__BusitoClient<runtime.Types.Result.GetResult<Prisma.$BusitoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  charge<T extends Prisma.Transaction$chargeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$chargeArgs<ExtArgs>>): Prisma.Prisma__ChargeClient<runtime.Types.Result.GetResult<Prisma.$ChargePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attachments<T extends Prisma.Transaction$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   logs<T extends Prisma.Transaction$logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Transaction$logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1818,6 +2442,10 @@ export interface TransactionFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly userId: Prisma.FieldRef<"Transaction", 'Int'>
   readonly busitoId: Prisma.FieldRef<"Transaction", 'Int'>
+  readonly organizationId: Prisma.FieldRef<"Transaction", 'Int'>
+  readonly chargeId: Prisma.FieldRef<"Transaction", 'Int'>
+  readonly review: Prisma.FieldRef<"Transaction", 'String'>
+  readonly reviewNote: Prisma.FieldRef<"Transaction", 'String'>
   readonly vendor: Prisma.FieldRef<"Transaction", 'String'>
   readonly invoiceNumber: Prisma.FieldRef<"Transaction", 'String'>
   readonly deductible: Prisma.FieldRef<"Transaction", 'Boolean'>
@@ -2217,6 +2845,44 @@ export type TransactionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Transactions to delete.
    */
   limit?: number
+}
+
+/**
+ * Transaction.busito
+ */
+export type Transaction$busitoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Busito
+   */
+  select?: Prisma.BusitoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Busito
+   */
+  omit?: Prisma.BusitoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusitoInclude<ExtArgs> | null
+  where?: Prisma.BusitoWhereInput
+}
+
+/**
+ * Transaction.charge
+ */
+export type Transaction$chargeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Charge
+   */
+  select?: Prisma.ChargeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Charge
+   */
+  omit?: Prisma.ChargeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChargeInclude<ExtArgs> | null
+  where?: Prisma.ChargeWhereInput
 }
 
 /**

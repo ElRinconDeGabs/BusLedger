@@ -8,11 +8,11 @@ import { ui } from "@/lib/ui";
 import { CATS, type TxType } from "@/lib/categories";
 import { formatDay, today } from "@/lib/dates";
 import { useMe } from "@/lib/use-me";
-import { canVoid, seesOrg } from "@/lib/roles";
+import { canReview, canVoid, seesOrg } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
 type Busito = { id: number; name: string };
-type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string }; createdBy: string; hasAttachment: boolean; voidedAt: string | null; voidReason: string | null; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
+type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string }; createdBy: string; hasAttachment: boolean; voidedAt: string | null; voidReason: string | null; review: string; reviewNote: string | null; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
 type Log = { id: number; userName: string; action: string; detail: string; createdAt: string };
 
 const PAGE_SIZE = 50;
@@ -34,9 +34,10 @@ export default function TransaccionesPage() {
   const [total, setTotal]     = useState(0);
   const [from, setFrom]       = useState("");
   const [to, setTo]           = useState("");
+  const [status, setStatus]   = useState("");
   const me = useMe();
 
-  useEffect(() => { void load(); }, [page, search, typeFilter, busFilter, from, to]);
+  useEffect(() => { void load(); }, [page, search, typeFilter, busFilter, from, to, status]);
 
   const load = async () => {
     const query = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page) });
@@ -45,8 +46,10 @@ export default function TransaccionesPage() {
     if (busFilter !== "all") query.set("busitoId", busFilter);
     if (from) query.set("from", from);
     if (to) query.set("to", to);
+    if (status === "SIN_FACTURA") query.set("sinFactura", "1");
+    else if (status) query.set("review", status);
     const [bRes, tRes] = await Promise.all([fetch("/api/busitos"), fetch(`/api/transactions?${query}`)]);
-    if (bRes.ok) { const d = (await bRes.json()) as Busito[]; setBusitos(d); setForm((f) => ({ ...f, busitoId: f.busitoId || String(d[0]?.id ?? "") })); }
+    if (bRes.ok) { const d = (await bRes.json()) as Busito[]; setBusitos(d); setForm((f) => ({ ...f, busitoId: f.busitoId || (f.description || f.amount ? "" : String(d[0]?.id ?? "")) })); }
     if (tRes.ok) {
       const count = Number(tRes.headers.get("X-Total-Count") ?? 0);
       setTotal(count);
@@ -60,10 +63,10 @@ export default function TransaccionesPage() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.description.trim() || !form.amount || !form.busitoId) return;
+    if (!form.description.trim() || !form.amount || (!form.busitoId && !(me && seesOrg(me.role)))) return;
     setCreating(true);
     try {
-      const res = await fetch("/api/transactions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, amount: Number(form.amount), busitoId: Number(form.busitoId), category: form.category || null }) });
+      const res = await fetch("/api/transactions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, amount: Number(form.amount), busitoId: form.busitoId ? Number(form.busitoId) : null, category: form.category || null }) });
       if (!res.ok) { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); return; }
       toast.success("Transacción registrada");
       setForm((f) => ({ ...f, description: "", amount: "", category: "", date: today(), vendor: "", invoiceNumber: "" }));
@@ -85,6 +88,14 @@ export default function TransaccionesPage() {
     else { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); }
   };
 
+  const setReview = async (tx: Transaction, review: string) => {
+    const reviewNote = review === "OBSERVADO" ? prompt("¿Qué falta o qué está mal?") : null;
+    if (review === "OBSERVADO" && !reviewNote) return;
+    const res = await fetch(`/api/transactions/${tx.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ review, reviewNote }) });
+    if (res.ok) await load();
+    else { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); }
+  };
+
   const upload = async (id: number, file: File | undefined) => {
     if (!file) return;
     const body = new FormData();
@@ -98,6 +109,13 @@ export default function TransaccionesPage() {
     <div className="flex flex-wrap items-center gap-1.5">
       {tx.hasAttachment && <a href={`/api/transactions/${tx.id}/attachment`} target="_blank" rel="noreferrer" className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Ver factura</a>}
       <button onClick={() => void openLogs(tx.id)} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Historial</button>
+      {!tx.voidedAt && <span className={`text-xs ${tx.review === "OBSERVADO" ? "text-danger" : tx.review === "REVISADO" ? "text-success-700" : "text-muted"}`}>{tx.review === "OBSERVADO" ? `Observado: ${tx.reviewNote}` : tx.review === "REVISADO" ? "Revisado" : "Pendiente"}</span>}
+      {!tx.voidedAt && me && canReview(me.role) && (
+        <>
+          {tx.review !== "REVISADO" && <button onClick={() => void setReview(tx, "REVISADO")} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Revisado</button>}
+          <button onClick={() => void setReview(tx, "OBSERVADO")} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Observar</button>
+        </>
+      )}
       {!tx.deductible && <span className="text-xs text-muted">No deducible</span>}
       {!tx.voidedAt && (
         <>
@@ -126,7 +144,7 @@ export default function TransaccionesPage() {
     if (!editing) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/transactions/${editing.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...editForm, amount: Number(editForm.amount), category: editForm.category || null, busitoId: editForm.busitoId === String(editing.busito?.id) ? undefined : Number(editForm.busitoId) }) });
+      const res = await fetch(`/api/transactions/${editing.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...editForm, amount: Number(editForm.amount), category: editForm.category || null, busitoId: editForm.busitoId === String(editing.busito?.id ?? "") ? undefined : editForm.busitoId ? Number(editForm.busitoId) : null }) });
       if (!res.ok) { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); return; }
       toast.success("Actualizada"); setEditing(null); await load();
     } finally { setSaving(false); }
@@ -174,9 +192,9 @@ export default function TransaccionesPage() {
               </select>
             </div>
             <div>
-              <label className={ui.label}>Busito *</label>
-              <select value={form.busitoId} onChange={(e) => setForm((f) => ({ ...f, busitoId: e.target.value }))} required className={ui.select}>
-                <option value="">Selecciona un busito</option>
+              <label className={ui.label}>Busito</label>
+              <select value={form.busitoId} onChange={(e) => setForm((f) => ({ ...f, busitoId: e.target.value }))} required={!(me && seesOrg(me.role))} className={ui.select}>
+                <option value="">{me && seesOrg(me.role) ? "Empresa (sin busito)" : "Selecciona un busito"}</option>
                 {busitos.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </div>
@@ -210,6 +228,17 @@ export default function TransaccionesPage() {
             <select value={busFilter} onChange={(e) => { setBus(e.target.value); setPage(1); }} className={ui.select}>
               <option value="all">Todos los busitos</option>
               {busitos.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={ui.select}>
+              <option value="">Cualquier estado</option>
+              <option value="PENDIENTE">Pendientes de revisar</option>
+              <option value="OBSERVADO">Observados</option>
+              <option value="REVISADO">Revisados</option>
+              <option value="SIN_FACTURA">Gastos sin factura</option>
+            </select>
+            <select value={busFilter === "none" ? "none" : ""} onChange={(e) => { setBus(e.target.value || "all"); setPage(1); }} className={ui.select}>
+              <option value="">Con o sin busito</option>
+              <option value="none">Solo de la empresa (sin busito)</option>
             </select>
             <label className="text-xs text-muted">Desde<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className={ui.input} /></label>
             <label className="text-xs text-muted">Hasta<input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} className={ui.input} /></label>
@@ -342,7 +371,8 @@ export default function TransaccionesPage() {
                 <div>
                   <label className={ui.label}>Busito</label>
                   <select value={editForm.busitoId} onChange={(e) => setEdit((f) => ({ ...f, busitoId: e.target.value }))} className={ui.select}>
-                    {!busitos.some((b) => String(b.id) === editForm.busitoId) && <option value={editForm.busitoId}>{editing.busito?.name} (de baja)</option>}
+                    <option value="">Empresa (sin busito)</option>
+                    {editing.busito && !busitos.some((b) => b.id === editing.busito?.id) && <option value={editing.busito.id}>{editing.busito.name} (de baja)</option>}
                     {busitos.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
                 </div>
@@ -350,7 +380,7 @@ export default function TransaccionesPage() {
               <div><label className={ui.label}>Fecha</label><input type="date" value={editForm.date} max={today()} onChange={(e) => setEdit((f) => ({ ...f, date: e.target.value }))} className={ui.input} /></div>
               <div><label className={ui.label}>Proveedor</label><input value={editForm.vendor} maxLength={100} onChange={(e) => setEdit((f) => ({ ...f, vendor: e.target.value }))} className={ui.input} /></div>
               <div><label className={ui.label}>N.º de factura</label><input value={editForm.invoiceNumber} maxLength={100} onChange={(e) => setEdit((f) => ({ ...f, invoiceNumber: e.target.value }))} className={ui.input} /></div>
-              {me && seesOrg(me.role) && (
+              {me && canReview(me.role) && (
                 <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={editForm.deductible} onChange={(e) => setEdit((f) => ({ ...f, deductible: e.target.checked }))} /> Gasto o ingreso válido para impuestos</label>
               )}
               <div className="flex gap-2 pt-1">

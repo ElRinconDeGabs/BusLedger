@@ -5,6 +5,7 @@ import { parseId } from "@/lib/server/validation";
 import { findTx, userName } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
 import { canVoid } from "@/lib/roles";
+import { balanceError } from "@/lib/server/billing";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getUserContext(req);
@@ -26,6 +27,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const closed = await closedError(ctx.organizationId, tx.date);
     if (closed) return closed;
+
+    // Restaurar un pago no puede exceder lo que se debe
+    if (restore === true && tx.chargeId) {
+      const over = await balanceError(tx.chargeId, Number(tx.amount), tx.id);
+      if (over) return over;
+    }
 
     const log = { transactionId: tx.id, userName: await userName(ctx.userId), action: restore === true ? "Restauró" : "Anuló", detail: restore === true ? "" : text };
     await prisma.$transaction([prisma.transaction.update({

@@ -74,3 +74,18 @@ export type RateLimit = Prisma.RateLimitModel
  * 
  */
 export type TransactionLog = Prisma.TransactionLogModel
+/**
+ * Model Service
+ * 
+ */
+export type Service = Prisma.ServiceModel
+/**
+ * Model Passenger
+ * 
+ */
+export type Passenger = Prisma.PassengerModel
+/**
+ * Model Charge
+ * 
+ */
+export type Charge = Prisma.ChargeModel

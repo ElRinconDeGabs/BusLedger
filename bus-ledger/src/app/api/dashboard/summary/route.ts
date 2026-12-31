@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   try {
     const where =
       seesOrg(ctx.role)
-        ? { busito: { organizationId: ctx.organizationId } }
+        ? { organizationId: ctx.organizationId }
         : { userId: ctx.userId };
 
     const txs = await prisma.transaction.findMany({

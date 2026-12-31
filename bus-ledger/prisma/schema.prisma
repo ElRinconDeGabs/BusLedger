@@ -11,6 +11,7 @@ enum Role {
   ADMIN
   USER
   CONTABLE
+  OFICINA
 }
 
 enum TransactionType {
@@ -29,6 +30,8 @@ model Organization {
   name      String
   createdAt     DateTime  @default(now())
   closedThrough DateTime?
+  transactions  Transaction[]
+  services      Service[]
   users         User[]
   busitos   Busito[]
 }
@@ -78,8 +81,15 @@ model Transaction {
   createdAt   DateTime        @default(now())
   userId      Int
   user        User            @relation(fields: [userId], references: [id])
-  busitoId    Int
-  busito      Busito          @relation(fields: [busitoId], references: [id], onDelete: Restrict)
+  // Sin busito: gasto general o ingreso de la empresa
+  busitoId       Int?
+  busito         Busito?       @relation(fields: [busitoId], references: [id], onDelete: Restrict)
+  organizationId Int
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  chargeId       Int?
+  charge         Charge?       @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  review         String        @default("PENDIENTE")
+  reviewNote     String?
   attachments   Attachment[]
   logs          TransactionLog[]
   vendor        String?
@@ -117,4 +127,54 @@ model TransactionLog {
   createdAt     DateTime    @default(now())
 
   @@index([transactionId])
+}
+
+model Service {
+  id             Int          @id @default(autoincrement())
+  organizationId Int
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  name           String
+  kind           String
+  payer          String
+  calc           String
+  frequency      String
+  amount         Decimal      @db.Decimal(12, 2)
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  passengers     Passenger[]
+  charges        Charge[]
+
+  @@index([organizationId])
+}
+
+model Passenger {
+  id        Int      @id @default(autoincrement())
+  serviceId Int
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  name      String
+  grade     String?
+  contact   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  charges   Charge[]
+
+  @@index([serviceId])
+}
+
+// Lo que se debe en un periodo, con el monto congelado. El saldo sale de sus pagos vigentes
+model Charge {
+  id          Int           @id @default(autoincrement())
+  serviceId   Int
+  service     Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  passengerId Int?
+  passenger   Passenger?    @relation(fields: [passengerId], references: [id], onDelete: Restrict)
+  period      String
+  amount      Decimal       @db.Decimal(12, 2)
+  detail      String
+  voidedAt    DateTime?
+  voidReason  String?
+  createdAt   DateTime      @default(now())
+  payments    Transaction[]
+
+  @@index([serviceId, period])
 }

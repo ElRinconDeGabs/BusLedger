@@ -49,7 +49,7 @@ export function parseMoney(raw: string): number | null {
   return null;
 }
 
-export type ImportRow = { line: number; date: Date; type: TxType; category: string | null; description: string; busitoId: number; busito: string; amount: number; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
+export type ImportRow = { line: number; date: Date; type: TxType; category: string | null; description: string; busitoId: number | null; busito: string; amount: number; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
 
 export function readRows(csv: string, busitos: { id: number; name: string }[], dayFirst: boolean) {
   const table = parseCsv(csv);
@@ -85,8 +85,9 @@ export function readRows(csv: string, busitos: { id: number; name: string }[], d
     const description = get("descripcion");
     if (description.length < 2 || description.length > 200) problems.push("descripción de 2 a 200 caracteres");
 
+    // Busito vacío: gasto general o ingreso de la empresa
     const matches = busitos.filter((b) => norm(b.name) === norm(get("busito")));
-    if (matches.length !== 1) problems.push(matches.length ? `hay varios busitos llamados "${get("busito")}"` : `no existe el busito "${get("busito")}"`);
+    if (get("busito") && matches.length !== 1) problems.push(matches.length ? `hay varios busitos llamados "${get("busito")}"` : `no existe el busito "${get("busito")}"`);
 
     const amount = parseMoney(get("monto"));
     if (amount === null) problems.push("monto inválido");
@@ -95,7 +96,7 @@ export function readRows(csv: string, busitos: { id: number; name: string }[], d
     if (!["", "si", "no"].includes(flag)) problems.push("deducible debe ser SI o NO");
 
     if (problems.length) errors.push(`Fila ${line}: ${problems.join("; ")}`);
-    else rows.push({ line, date: date!, type: type!, category, description, busitoId: matches[0].id, busito: matches[0].name, amount: amount!, vendor: extra("proveedor") || null, invoiceNumber: extra("factura") || null, deductible: flag !== "no" });
+    else rows.push({ line, date: date!, type: type!, category, description, busitoId: matches[0]?.id ?? null, busito: matches[0]?.name ?? "", amount: amount!, vendor: extra("proveedor") || null, invoiceNumber: extra("factura") || null, deductible: flag !== "no" });
   });
 
   if (rows.length + errors.length > MAX_ROWS) return { rows: [], errors: [`Máximo ${MAX_ROWS} filas por archivo`] };

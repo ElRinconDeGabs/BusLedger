@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { canImport, type Role } from "@/lib/roles";
+import { canBill, canImport, type Role } from "@/lib/roles";
 
 type MenuItem = { label: string; href: string; icon: React.ReactNode };
 type SidebarProps = {
@@ -61,6 +61,8 @@ const menuItems: MenuItem[] = [
 ];
 
 const importItem: MenuItem = { label: "Importar", href: "/importar", icon: icons.wallet };
+
+const billingItem: MenuItem = { label: "Cobros", href: "/cobros", icon: icons.wallet };
 
 const adminItems: MenuItem[] = [
   { label: "Administración", href: "/admin", icon: icons.shield },
@@ -124,7 +126,7 @@ export default function Sidebar({ open, collapsed, onClose, currentPath, role, o
 
         {/* Nav */}
         <nav className="flex flex-col gap-0.5 overflow-y-auto p-3 flex-1">
-          {(role && canImport(role) ? [...menuItems.slice(0, 3), importItem, ...menuItems.slice(3)] : menuItems).map((item) => (
+          {(role && canImport(role) ? [...menuItems.slice(0, 3), ...(canBill(role) ? [billingItem] : []), importItem, ...menuItems.slice(3)] : menuItems).map((item) => (
             <NavItem key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed} onClose={onClose} />
           ))}
 

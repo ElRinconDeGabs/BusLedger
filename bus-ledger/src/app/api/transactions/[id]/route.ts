@@ -5,7 +5,8 @@ import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory, type TxType } from "@/lib/categories";
 import { findTx, describeChanges, userName, cleanText } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
-import { seesOrg } from "@/lib/roles";
+import { canReview, seesOrg } from "@/lib/roles";
+import { balanceError } from "@/lib/server/billing";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getUserContext(req);
@@ -63,22 +64,43 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
     // Admin y contable pueden pasar el movimiento a otro busito de la organización
     if (body.busitoId !== undefined && seesOrg(ctx.role)) {
-      const busitoId = parseId(body.busitoId);
+      const busitoId = body.busitoId ? parseId(body.busitoId) : null;
       const busito = busitoId
         ? await prisma.busito.findFirst({ where: { id: busitoId, organizationId: ctx.organizationId, deletedAt: null }, select: { id: true } })
         : null;
-      if (!busito) return NextResponse.json({ error: "Busito no válido" }, { status: 400 });
-      updateData.busitoId = busito.id;
+      if (body.busitoId && !busito) return NextResponse.json({ error: "Busito no válido" }, { status: 400 });
+      updateData.busitoId = busito?.id ?? null;
     }
 
     if (body.vendor !== undefined) updateData.vendor = cleanText(body.vendor);
     if (body.invoiceNumber !== undefined) updateData.invoiceNumber = cleanText(body.invoiceNumber);
     // Lo fiscal lo decide quien lleva las cuentas
-    if (typeof body.deductible === "boolean" && seesOrg(ctx.role)) updateData.deductible = body.deductible;
+    if (typeof body.deductible === "boolean" && canReview(ctx.role)) updateData.deductible = body.deductible;
+
+    // Un pago no puede dejar de ser ingreso ni pasarse de lo que se debe
+    if (tx.chargeId) {
+      if (updateData.type && updateData.type !== "INGRESO") {
+        return NextResponse.json({ error: "Un pago de cobro solo puede ser ingreso" }, { status: 400 });
+      }
+      if (updateData.amount !== undefined) {
+        const over = await balanceError(tx.chargeId, Number(updateData.amount), tx.id);
+        if (over) return over;
+      }
+    }
+
+    if (body.review !== undefined && canReview(ctx.role)) {
+      if (!["PENDIENTE", "REVISADO", "OBSERVADO"].includes(String(body.review))) {
+        return NextResponse.json({ error: "Estado de revisión inválido" }, { status: 400 });
+      }
+      updateData.review = String(body.review);
+      updateData.reviewNote = cleanText(body.reviewNote);
+    }
 
     // El cambio y su registro se guardan juntos
     const detail = describeChanges({ ...tx, amount: Number(tx.amount) }, updateData);
     const author = await userName(ctx.userId);
+    // Si lo corrige alguien que no revisa, vuelve a quedar pendiente
+    if (detail && !canReview(ctx.role)) Object.assign(updateData, { review: "PENDIENTE", reviewNote: null });
     const [updated] = await prisma.$transaction([
       prisma.transaction.update({
         where: { id: tx.id },

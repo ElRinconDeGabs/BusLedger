@@ -29,11 +29,11 @@ export async function POST(req: NextRequest) {
     // Avisa de filas que ya parecen estar registradas, para no importar dos veces
     const existing = rows.length
       ? await prisma.transaction.findMany({
-          where: { busitoId: { in: rows.map((r) => r.busitoId) }, date: { in: rows.map((r) => r.date) }, voidedAt: null },
+          where: { organizationId: ctx.organizationId, date: { in: rows.map((r) => r.date) }, voidedAt: null },
           select: { busitoId: true, date: true, type: true, amount: true, description: true },
         })
       : [];
-    const key = (t: { busitoId: number; date: Date; type: string; amount: unknown; description: string }) =>
+    const key = (t: { busitoId: number | null; date: Date; type: string; amount: unknown; description: string }) =>
       [t.busitoId, t.date.toISOString().slice(0, 10), t.type, Number(t.amount), t.description.toLowerCase()].join("|");
     const seen = new Set(existing.map(key));
     const preview = rows.map((r) => ({ ...r, date: r.date.toISOString(), duplicate: seen.has(key(r)) }));
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     const { count } = await prisma.transaction.createMany({
       data: rows.map((r) => ({
         date: r.date, type: r.type, category: r.category, description: r.description,
-        busitoId: r.busitoId, amount: r.amount, userId: ctx.userId,
+        busitoId: r.busitoId, organizationId: ctx.organizationId, amount: r.amount, userId: ctx.userId,
         vendor: r.vendor, invoiceNumber: r.invoiceNumber, deductible: r.deductible,
       })),
     });

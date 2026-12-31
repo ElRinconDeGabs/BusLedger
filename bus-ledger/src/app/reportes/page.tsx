@@ -68,8 +68,7 @@ export default function ReportesPage() {
   const busitoStats = useMemo((): BusitoStat[] => {
     const map = new Map<number, BusitoStat>();
     for (const tx of inRange) {
-      if (!tx.busito) continue;
-      const { id, name } = tx.busito;
+      const { id, name } = tx.busito ?? { id: 0, name: "Empresa (sin busito)" };
       if (!map.has(id)) map.set(id, { id, name, ingresos: 0, egresos: 0, balance: 0, count: 0 });
       const s = map.get(id)!;
       if (tx.type === "INGRESO") s.ingresos += tx.amount; else s.egresos += tx.amount;

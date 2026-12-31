@@ -57,7 +57,10 @@ export const ModelName = {
   Transaction: 'Transaction',
   Attachment: 'Attachment',
   RateLimit: 'RateLimit',
-  TransactionLog: 'TransactionLog'
+  TransactionLog: 'TransactionLog',
+  Service: 'Service',
+  Passenger: 'Passenger',
+  Charge: 'Charge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -131,6 +134,10 @@ export const TransactionScalarFieldEnum = {
   createdAt: 'createdAt',
   userId: 'userId',
   busitoId: 'busitoId',
+  organizationId: 'organizationId',
+  chargeId: 'chargeId',
+  review: 'review',
+  reviewNote: 'reviewNote',
   vendor: 'vendor',
   invoiceNumber: 'invoiceNumber',
   deductible: 'deductible',
@@ -172,6 +179,50 @@ export const TransactionLogScalarFieldEnum = {
 } as const
 
 export type TransactionLogScalarFieldEnum = (typeof TransactionLogScalarFieldEnum)[keyof typeof TransactionLogScalarFieldEnum]
+
+
+export const ServiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  kind: 'kind',
+  payer: 'payer',
+  calc: 'calc',
+  frequency: 'frequency',
+  amount: 'amount',
+  active: 'active',
+  createdAt: 'createdAt'
+} as const
+
+export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
+
+
+export const PassengerScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  name: 'name',
+  grade: 'grade',
+  contact: 'contact',
+  active: 'active',
+  createdAt: 'createdAt'
+} as const
+
+export type PassengerScalarFieldEnum = (typeof PassengerScalarFieldEnum)[keyof typeof PassengerScalarFieldEnum]
+
+
+export const ChargeScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  passengerId: 'passengerId',
+  period: 'period',
+  amount: 'amount',
+  detail: 'detail',
+  voidedAt: 'voidedAt',
+  voidReason: 'voidReason',
+  createdAt: 'createdAt'
+} as const
+
+export type ChargeScalarFieldEnum = (typeof ChargeScalarFieldEnum)[keyof typeof ChargeScalarFieldEnum]
 
 
 export const SortOrder = {

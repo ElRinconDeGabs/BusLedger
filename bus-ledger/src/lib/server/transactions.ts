@@ -5,12 +5,12 @@ import { seesOrg } from "@/lib/roles";
 // Devuelve la transacción solo si quien pregunta puede verla
 export async function findTx(id: number, ctx: TokenPayload) {
   return prisma.transaction.findFirst({
-    where: seesOrg(ctx.role) ? { id, busito: { organizationId: ctx.organizationId } } : { id, userId: ctx.userId },
-    select: { id: true, type: true, category: true, date: true, voidedAt: true, amount: true, description: true, busitoId: true, vendor: true, invoiceNumber: true, deductible: true },
+    where: seesOrg(ctx.role) ? { id, organizationId: ctx.organizationId } : { id, userId: ctx.userId },
+    select: { id: true, type: true, category: true, date: true, voidedAt: true, amount: true, description: true, busitoId: true, vendor: true, invoiceNumber: true, deductible: true, chargeId: true, review: true },
   });
 }
 
-const FIELDS = { amount: "monto", date: "fecha", type: "tipo", category: "categoría", description: "descripción", busitoId: "busito (id)", vendor: "proveedor", invoiceNumber: "factura", deductible: "deducible" } as const;
+const FIELDS = { amount: "monto", date: "fecha", type: "tipo", category: "categoría", description: "descripción", busitoId: "busito (id)", vendor: "proveedor", invoiceNumber: "factura", deductible: "deducible", review: "revisión", reviewNote: "observación" } as const;
 
 const show = (v: unknown) =>
   v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === "boolean" ? (v ? "sí" : "no") : v === null || v === "" ? "—" : String(v);

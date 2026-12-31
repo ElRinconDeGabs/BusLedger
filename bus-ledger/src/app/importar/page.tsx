@@ -53,7 +53,7 @@ export default function ImportarPage() {
       <div className={`${ui.card} space-y-3 p-5`}>
         <h2 className="text-sm font-semibold text-ink">1. Descarga la plantilla y llénala</h2>
         <p className="text-sm text-muted">
-          Columnas: fecha (AAAA-MM-DD), tipo (INGRESO o GASTO), categoria (opcional), descripcion, busito (el nombre tal como está registrado) y monto. Guarda como CSV. Las filas cuya descripción empieza con EJEMPLO se ignoran.
+          Columnas: fecha (AAAA-MM-DD), tipo (INGRESO o GASTO), categoria (opcional), descripcion, busito (el nombre tal como está registrado, o vacío si es de la empresa) y monto. Guarda como CSV. Las filas cuya descripción empieza con EJEMPLO se ignoran.
         </p>
         <p className="text-xs text-muted">Categorías de ingreso: {CATS.INGRESO.map((c) => c.value).join(", ")}. De gasto: {CATS.GASTO.map((c) => c.value).join(", ")}.</p>
         <a href="/plantilla-importacion.csv" download className={`${ui.btn.secondary} inline-block`}>Descargar plantilla</a>

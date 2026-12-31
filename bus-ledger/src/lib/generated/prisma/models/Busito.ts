@@ -567,9 +567,9 @@ export type BusitoSumOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
 }
 
-export type BusitoScalarRelationFilter = {
-  is?: Prisma.BusitoWhereInput
-  isNot?: Prisma.BusitoWhereInput
+export type BusitoNullableScalarRelationFilter = {
+  is?: Prisma.BusitoWhereInput | null
+  isNot?: Prisma.BusitoWhereInput | null
 }
 
 export type BusitoCreateNestedManyWithoutOrganizationInput = {
@@ -678,10 +678,12 @@ export type BusitoCreateNestedOneWithoutTransactionsInput = {
   connect?: Prisma.BusitoWhereUniqueInput
 }
 
-export type BusitoUpdateOneRequiredWithoutTransactionsNestedInput = {
+export type BusitoUpdateOneWithoutTransactionsNestedInput = {
   create?: Prisma.XOR<Prisma.BusitoCreateWithoutTransactionsInput, Prisma.BusitoUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.BusitoCreateOrConnectWithoutTransactionsInput
   upsert?: Prisma.BusitoUpsertWithoutTransactionsInput
+  disconnect?: Prisma.BusitoWhereInput | boolean
+  delete?: Prisma.BusitoWhereInput | boolean
   connect?: Prisma.BusitoWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusitoUpdateToOneWithWhereWithoutTransactionsInput, Prisma.BusitoUpdateWithoutTransactionsInput>, Prisma.BusitoUncheckedUpdateWithoutTransactionsInput>
 }
