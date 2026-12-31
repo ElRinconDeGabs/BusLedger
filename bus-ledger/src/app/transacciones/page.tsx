@@ -12,7 +12,8 @@ import { canVoid, seesOrg } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
 type Busito = { id: number; name: string };
-type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string }; createdBy: string; hasAttachment: boolean; voidedAt: string | null; voidReason: string | null };
+type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string }; createdBy: string; hasAttachment: boolean; voidedAt: string | null; voidReason: string | null; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
+type Log = { id: number; userName: string; action: string; detail: string; createdAt: string };
 
 const PAGE_SIZE = 50;
 
@@ -20,13 +21,14 @@ export default function TransaccionesPage() {
   const settings = useDisplaySettings();
   const [busitos, setBusitos] = useState<Busito[]>([]);
   const [txs, setTxs]         = useState<Transaction[]>([]);
-  const [form, setForm]       = useState({ description: "", amount: "", type: "INGRESO" as TxType, busitoId: "", category: "", date: today() });
+  const [form, setForm]       = useState({ description: "", amount: "", type: "INGRESO" as TxType, busitoId: "", category: "", date: today(), vendor: "", invoiceNumber: "" });
   const [creating, setCreating] = useState(false);
   const [search, setSearch]   = useState("");
   const [typeFilter, setType] = useState("all");
   const [busFilter, setBus]   = useState("all");
   const [editing, setEditing] = useState<Transaction | null>(null);
-  const [editForm, setEdit]   = useState({ description: "", amount: "", type: "INGRESO" as TxType, category: "", date: "", busitoId: "" });
+  const [editForm, setEdit]   = useState({ description: "", amount: "", type: "INGRESO" as TxType, category: "", date: "", busitoId: "", vendor: "", invoiceNumber: "", deductible: true });
+  const [logs, setLogs]       = useState<Log[] | null>(null);
   const [saving, setSaving]   = useState(false);
   const [page, setPage]       = useState(1);
   const [total, setTotal]     = useState(0);
@@ -64,7 +66,7 @@ export default function TransaccionesPage() {
       const res = await fetch("/api/transactions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, amount: Number(form.amount), busitoId: Number(form.busitoId), category: form.category || null }) });
       if (!res.ok) { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); return; }
       toast.success("Transacción registrada");
-      setForm((f) => ({ ...f, description: "", amount: "", category: "", date: today() }));
+      setForm((f) => ({ ...f, description: "", amount: "", category: "", date: today(), vendor: "", invoiceNumber: "" }));
       await load();
     } finally { setCreating(false); }
   };
@@ -95,6 +97,8 @@ export default function TransaccionesPage() {
   const actions = (tx: Transaction) => (
     <div className="flex flex-wrap items-center gap-1.5">
       {tx.hasAttachment && <a href={`/api/transactions/${tx.id}/attachment`} target="_blank" rel="noreferrer" className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Ver factura</a>}
+      <button onClick={() => void openLogs(tx.id)} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Historial</button>
+      {!tx.deductible && <span className="text-xs text-muted">No deducible</span>}
       {!tx.voidedAt && (
         <>
           <label className={ui.btn.secondary + " cursor-pointer py-1 px-2.5 text-xs"}>
@@ -110,7 +114,12 @@ export default function TransaccionesPage() {
     </div>
   );
 
-  const openEdit = (tx: Transaction) => { setEditing(tx); setEdit({ description: tx.description, amount: String(tx.amount), type: tx.type, category: tx.category ?? "", date: tx.date.slice(0, 10), busitoId: String(tx.busito?.id ?? "") }); };
+  const openEdit = (tx: Transaction) => { setEditing(tx); setEdit({ description: tx.description, amount: String(tx.amount), type: tx.type, category: tx.category ?? "", date: tx.date.slice(0, 10), busitoId: String(tx.busito?.id ?? ""), vendor: tx.vendor ?? "", invoiceNumber: tx.invoiceNumber ?? "", deductible: tx.deductible }); };
+
+  const openLogs = async (id: number) => {
+    const res = await fetch(`/api/transactions/${id}/history`);
+    if (res.ok) setLogs((await res.json()) as Log[]); else toast.error("No se pudo leer el historial");
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,6 +184,8 @@ export default function TransaccionesPage() {
               <label className={ui.label}>Fecha</label>
               <input type="date" value={form.date} max={today()} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} className={ui.input} />
             </div>
+            <div><label className={ui.label}>Proveedor</label><input value={form.vendor} maxLength={100} onChange={(e) => setForm((f) => ({ ...f, vendor: e.target.value }))} className={ui.input} /></div>
+            <div><label className={ui.label}>N.º de factura</label><input value={form.invoiceNumber} maxLength={100} onChange={(e) => setForm((f) => ({ ...f, invoiceNumber: e.target.value }))} className={ui.input} /></div>
             <button type="submit" disabled={creating} className={`${ui.btn.primary} w-full`}>
               {creating ? "Guardando..." : "Registrar"}
             </button>
@@ -276,6 +287,26 @@ export default function TransaccionesPage() {
         </div>
       </div>
 
+      {/* History modal */}
+      {logs && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/30 p-4" onClick={() => setLogs(null)}>
+          <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border border-border bg-surface p-5" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-semibold text-ink">Historial de cambios</h3>
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {logs.map((l) => (
+                <li key={l.id} className="py-2">
+                  <p className="text-ink">{l.userName} · {l.action}</p>
+                  <p className="text-xs text-muted">{l.detail}</p>
+                  <p className="text-xs text-faint">{new Date(l.createdAt).toLocaleString("es-PA")}</p>
+                </li>
+              ))}
+              {logs.length === 0 && <li className="py-3 text-muted">Sin cambios desde que se registró.</li>}
+            </ul>
+            <button onClick={() => setLogs(null)} className={`${ui.btn.secondary} mt-3 w-full`}>Cerrar</button>
+          </div>
+        </div>
+      )}
+
       {/* Edit modal */}
       {editing && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/30 p-4 backdrop-blur-[2px]">
@@ -317,6 +348,11 @@ export default function TransaccionesPage() {
                 </div>
               )}
               <div><label className={ui.label}>Fecha</label><input type="date" value={editForm.date} max={today()} onChange={(e) => setEdit((f) => ({ ...f, date: e.target.value }))} className={ui.input} /></div>
+              <div><label className={ui.label}>Proveedor</label><input value={editForm.vendor} maxLength={100} onChange={(e) => setEdit((f) => ({ ...f, vendor: e.target.value }))} className={ui.input} /></div>
+              <div><label className={ui.label}>N.º de factura</label><input value={editForm.invoiceNumber} maxLength={100} onChange={(e) => setEdit((f) => ({ ...f, invoiceNumber: e.target.value }))} className={ui.input} /></div>
+              {me && seesOrg(me.role) && (
+                <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={editForm.deductible} onChange={(e) => setEdit((f) => ({ ...f, deductible: e.target.checked }))} /> Gasto o ingreso válido para impuestos</label>
+              )}
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={() => setEditing(null)} className={`${ui.btn.secondary} flex-1`}>Cancelar</button>
                 <button type="submit" disabled={saving} className={`${ui.btn.primary} flex-1`}>{saving ? "Guardando..." : "Guardar"}</button>

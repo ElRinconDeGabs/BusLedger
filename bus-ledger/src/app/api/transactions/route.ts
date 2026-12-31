@@ -4,6 +4,7 @@ import { getUserContext } from "@/lib/server/getAuth";
 import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory } from "@/lib/categories";
 import { seesOrg } from "@/lib/roles";
+import { cleanText } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
 
 const MAX_LIMIT = 500;
@@ -142,6 +143,9 @@ export async function POST(req: NextRequest) {
         date,
         userId: ctx.userId,
         busitoId: busito.id,
+        vendor: cleanText(body.vendor),
+        invoiceNumber: cleanText(body.invoiceNumber),
+        deductible: seesOrg(ctx.role) ? body.deductible !== false : true,
       },
       include: { busito: { select: { id: true, name: true } } },
     });

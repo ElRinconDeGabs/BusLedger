@@ -45,6 +45,7 @@ export async function POST(req: NextRequest) {
       data: rows.map((r) => ({
         date: r.date, type: r.type, category: r.category, description: r.description,
         busitoId: r.busitoId, amount: r.amount, userId: ctx.userId,
+        vendor: r.vendor, invoiceNumber: r.invoiceNumber, deductible: r.deductible,
       })),
     });
     return NextResponse.json({ imported: count }, { status: 201 });

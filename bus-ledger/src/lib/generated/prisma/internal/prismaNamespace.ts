@@ -389,7 +389,8 @@ export const ModelName = {
   Busito: 'Busito',
   Transaction: 'Transaction',
   Attachment: 'Attachment',
-  RateLimit: 'RateLimit'
+  RateLimit: 'RateLimit',
+  TransactionLog: 'TransactionLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "busito" | "transaction" | "attachment" | "rateLimit"
+    modelProps: "organization" | "user" | "busito" | "transaction" | "attachment" | "rateLimit" | "transactionLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -853,6 +854,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TransactionLog: {
+      payload: Prisma.$TransactionLogPayload<ExtArgs>
+      fields: Prisma.TransactionLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TransactionLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TransactionLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>
+        }
+        findFirst: {
+          args: Prisma.TransactionLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TransactionLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>
+        }
+        findMany: {
+          args: Prisma.TransactionLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>[]
+        }
+        create: {
+          args: Prisma.TransactionLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>
+        }
+        createMany: {
+          args: Prisma.TransactionLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TransactionLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>[]
+        }
+        delete: {
+          args: Prisma.TransactionLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>
+        }
+        update: {
+          args: Prisma.TransactionLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.TransactionLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TransactionLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TransactionLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.TransactionLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionLogPayload>
+        }
+        aggregate: {
+          args: Prisma.TransactionLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTransactionLog>
+        }
+        groupBy: {
+          args: Prisma.TransactionLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransactionLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TransactionLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransactionLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -947,6 +1022,9 @@ export const TransactionScalarFieldEnum = {
   createdAt: 'createdAt',
   userId: 'userId',
   busitoId: 'busitoId',
+  vendor: 'vendor',
+  invoiceNumber: 'invoiceNumber',
+  deductible: 'deductible',
   voidedAt: 'voidedAt',
   voidReason: 'voidReason',
   voidedById: 'voidedById'
@@ -973,6 +1051,18 @@ export const RateLimitScalarFieldEnum = {
 } as const
 
 export type RateLimitScalarFieldEnum = (typeof RateLimitScalarFieldEnum)[keyof typeof RateLimitScalarFieldEnum]
+
+
+export const TransactionLogScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  userName: 'userName',
+  action: 'action',
+  detail: 'detail',
+  createdAt: 'createdAt'
+} as const
+
+export type TransactionLogScalarFieldEnum = (typeof TransactionLogScalarFieldEnum)[keyof typeof TransactionLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1104,6 +1194,13 @@ export type ListEnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'Bytes'
  */
 export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
@@ -1231,6 +1328,7 @@ export type GlobalOmitConfig = {
   transaction?: Prisma.TransactionOmit
   attachment?: Prisma.AttachmentOmit
   rateLimit?: Prisma.RateLimitOmit
+  transactionLog?: Prisma.TransactionLogOmit
 }
 
 /* Types for Logging */

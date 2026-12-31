@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserContext } from "@/lib/server/getAuth";
 import { parseId } from "@/lib/server/validation";
-import { findTx } from "@/lib/server/transactions";
+import { findTx, userName } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
 import { canVoid } from "@/lib/roles";
 
@@ -27,12 +27,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const closed = await closedError(ctx.organizationId, tx.date);
     if (closed) return closed;
 
-    await prisma.transaction.update({
+    const log = { transactionId: tx.id, userName: await userName(ctx.userId), action: restore === true ? "Restauró" : "Anuló", detail: restore === true ? "" : text };
+    await prisma.$transaction([prisma.transaction.update({
       where: { id: tx.id },
       data: restore === true
         ? { voidedAt: null, voidReason: null, voidedById: null }
         : { voidedAt: new Date(), voidReason: text, voidedById: ctx.userId },
-    });
+    }), prisma.transactionLog.create({ data: log })]);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Error voiding transaction:", error);

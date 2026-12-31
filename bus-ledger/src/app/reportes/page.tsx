@@ -10,7 +10,7 @@ import { CATS } from "@/lib/categories";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, LineChart, Line } from "recharts";
 
 type Summary = { totals: { ingresos: number; egresos: number; balance: number }; monthly: { month: string; ingresos: number; egresos: number }[] };
-type Transaction = { id: number; amount: number; description: string; category?: string; date: string; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string }; createdBy: string; voidedAt: string | null };
+type Transaction = { id: number; amount: number; description: string; category?: string; date: string; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string }; createdBy: string; voidedAt: string | null; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
 type BusitoStat = { id: number; name: string; ingresos: number; egresos: number; balance: number; count: number };
 
 const PERIODS = [{ label: "3 meses", v: 3 }, { label: "6 meses", v: 6 }, { label: "12 meses", v: 12 }, { label: "Todo", v: 0 }];
@@ -97,8 +97,8 @@ export default function ReportesPage() {
         ))}
         <button
           onClick={() => downloadCsv("transacciones.csv", [
-            ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto", "Registrado por"],
-            ...inRange.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2), t.createdBy]),
+            ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto", "Registrado por", "Proveedor", "Factura", "Deducible"],
+            ...inRange.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2), t.createdBy, t.vendor ?? "", t.invoiceNumber ?? "", t.deductible ? "SI" : "NO"]),
           ])}
           disabled={inRange.length === 0}
           className={`${ui.btn.secondary} ml-auto`}
@@ -115,6 +115,9 @@ export default function ReportesPage() {
           <label className="text-xs text-muted">Desde<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={ui.input} /></label>
           <label className="text-xs text-muted">Hasta<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={ui.input} /></label>
         </div>
+        <p className="mt-3 text-sm text-muted">
+          Gastos deducibles del rango: <span className="font-semibold text-ink">{fmt(inRange.filter((t) => t.type === "GASTO" && t.deductible).reduce((s, t) => s + Math.round(t.amount * 100), 0) / 100)}</span>
+        </p>
         <ul className="mt-3 divide-y divide-border text-sm">
           {byCategory.map((c) => (
             <li key={`${c.type}${c.name}`} className="flex justify-between py-2">

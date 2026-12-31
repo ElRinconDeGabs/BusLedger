@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserContext } from "@/lib/server/getAuth";
 import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory, type TxType } from "@/lib/categories";
-import { findTx } from "@/lib/server/transactions";
+import { findTx, describeChanges, userName, cleanText } from "@/lib/server/transactions";
 import { closedError } from "@/lib/server/period";
 import { seesOrg } from "@/lib/roles";
 
@@ -71,11 +71,22 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       updateData.busitoId = busito.id;
     }
 
-    const updated = await prisma.transaction.update({
-      where: { id: tx.id },
-      data: updateData,
-      include: { busito: { select: { id: true, name: true } } },
-    });
+    if (body.vendor !== undefined) updateData.vendor = cleanText(body.vendor);
+    if (body.invoiceNumber !== undefined) updateData.invoiceNumber = cleanText(body.invoiceNumber);
+    // Lo fiscal lo decide quien lleva las cuentas
+    if (typeof body.deductible === "boolean" && seesOrg(ctx.role)) updateData.deductible = body.deductible;
+
+    // El cambio y su registro se guardan juntos
+    const detail = describeChanges({ ...tx, amount: Number(tx.amount) }, updateData);
+    const author = await userName(ctx.userId);
+    const [updated] = await prisma.$transaction([
+      prisma.transaction.update({
+        where: { id: tx.id },
+        data: updateData,
+        include: { busito: { select: { id: true, name: true } } },
+      }),
+      ...(detail ? [prisma.transactionLog.create({ data: { transactionId: tx.id, userName: author, action: "Editó", detail } })] : []),
+    ]);
 
     return NextResponse.json({ ...updated, amount: Number(updated.amount) });
   } catch (error) {

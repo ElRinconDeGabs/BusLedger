@@ -69,3 +69,8 @@ export type Attachment = Prisma.AttachmentModel
  * 
  */
 export type RateLimit = Prisma.RateLimitModel
+/**
+ * Model TransactionLog
+ * 
+ */
+export type TransactionLog = Prisma.TransactionLogModel

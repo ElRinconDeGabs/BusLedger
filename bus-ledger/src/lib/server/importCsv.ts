@@ -49,7 +49,7 @@ export function parseMoney(raw: string): number | null {
   return null;
 }
 
-export type ImportRow = { line: number; date: Date; type: TxType; category: string | null; description: string; busitoId: number; busito: string; amount: number };
+export type ImportRow = { line: number; date: Date; type: TxType; category: string | null; description: string; busitoId: number; busito: string; amount: number; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
 
 export function readRows(csv: string, busitos: { id: number; name: string }[], dayFirst: boolean) {
   const table = parseCsv(csv);
@@ -63,7 +63,10 @@ export function readRows(csv: string, busitos: { id: number; name: string }[], d
   table.slice(1).forEach((cells, i) => {
     const line = i + 2;
     // Quita el apóstrofo que agrega la exportación para neutralizar fórmulas
-    const get = (c: (typeof COLUMNS)[number]) => (cells[at[c]] ?? "").trim().replace(/^'(?=[=+\-@])/, "");
+    const clean = (v: string | undefined) => (v ?? "").trim().replace(/^'(?=[=+\-@])/, "");
+    const get = (c: (typeof COLUMNS)[number]) => clean(cells[at[c]]);
+    // Columnas opcionales: los archivos sin ellas siguen sirviendo
+    const extra = (c: string) => clean(cells[header.indexOf(c)]).slice(0, 100);
     if (cells.every((c) => !c.trim()) || get("descripcion").startsWith("EJEMPLO")) return;
 
     const problems: string[] = [];
@@ -88,8 +91,11 @@ export function readRows(csv: string, busitos: { id: number; name: string }[], d
     const amount = parseMoney(get("monto"));
     if (amount === null) problems.push("monto inválido");
 
+    const flag = norm(extra("deducible"));
+    if (!["", "si", "no"].includes(flag)) problems.push("deducible debe ser SI o NO");
+
     if (problems.length) errors.push(`Fila ${line}: ${problems.join("; ")}`);
-    else rows.push({ line, date: date!, type: type!, category, description, busitoId: matches[0].id, busito: matches[0].name, amount: amount! });
+    else rows.push({ line, date: date!, type: type!, category, description, busitoId: matches[0].id, busito: matches[0].name, amount: amount!, vendor: extra("proveedor") || null, invoiceNumber: extra("factura") || null, deductible: flag !== "no" });
   });
 
   if (rows.length + errors.length > MAX_ROWS) return { rows: [], errors: [`Máximo ${MAX_ROWS} filas por archivo`] };

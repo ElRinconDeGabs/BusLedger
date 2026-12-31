@@ -56,7 +56,8 @@ export const ModelName = {
   Busito: 'Busito',
   Transaction: 'Transaction',
   Attachment: 'Attachment',
-  RateLimit: 'RateLimit'
+  RateLimit: 'RateLimit',
+  TransactionLog: 'TransactionLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -130,6 +131,9 @@ export const TransactionScalarFieldEnum = {
   createdAt: 'createdAt',
   userId: 'userId',
   busitoId: 'busitoId',
+  vendor: 'vendor',
+  invoiceNumber: 'invoiceNumber',
+  deductible: 'deductible',
   voidedAt: 'voidedAt',
   voidReason: 'voidReason',
   voidedById: 'voidedById'
@@ -156,6 +160,18 @@ export const RateLimitScalarFieldEnum = {
 } as const
 
 export type RateLimitScalarFieldEnum = (typeof RateLimitScalarFieldEnum)[keyof typeof RateLimitScalarFieldEnum]
+
+
+export const TransactionLogScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  userName: 'userName',
+  action: 'action',
+  detail: 'detail',
+  createdAt: 'createdAt'
+} as const
+
+export type TransactionLogScalarFieldEnum = (typeof TransactionLogScalarFieldEnum)[keyof typeof TransactionLogScalarFieldEnum]
 
 
 export const SortOrder = {
