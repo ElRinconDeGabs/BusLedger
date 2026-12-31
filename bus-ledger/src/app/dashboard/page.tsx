@@ -79,7 +79,7 @@ export default function DashboardPage() {
       <MainCharts />
 
       {/* Bottom */}
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         {/* Recent transactions */}
         <div className={ui.card}>
           <div className="flex items-center justify-between border-b border-border px-5 py-4">

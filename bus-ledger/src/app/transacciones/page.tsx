@@ -131,7 +131,7 @@ export default function TransaccionesPage() {
 
   return (
     <DashboardShell title="Transacciones" currentPath="/transacciones">
-      <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Form */}
         <div className={ui.card}>
           <div className="border-b border-border px-5 py-4">
