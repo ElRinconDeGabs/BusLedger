@@ -8,6 +8,10 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register");
 
+  if (pathname.startsWith("/register") && process.env.ALLOW_REGISTRATION !== "true") {
+    return NextResponse.redirect(new URL("/login", req.url));
+  }
+
   if (!isAuthPage && !token) {
     return NextResponse.redirect(new URL("/login", req.url));
   }

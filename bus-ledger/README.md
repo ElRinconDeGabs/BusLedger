@@ -7,7 +7,7 @@ Control de ingresos y gastos para transporte colegial. Next.js 16, Prisma 7, Pos
 1. `npm install`
 2. Copia `.env.example` a `.env` y completa `DATABASE_URL` y `JWT_SECRET` (cadena larga y aleatoria).
 3. Crea las tablas: `node_modules/.bin/prisma migrate deploy`.
-4. `npm run dev` y abre http://localhost:3000. La primera cuenta registrada en `/register` crea su organización como administrador.
+4. `npm run dev` y abre http://localhost:3000. El registro público está cerrado; para crear una organización nueva, pon `ALLOW_REGISTRATION=true` y usa `/register`.
 
 ## Roles
 

@@ -5,6 +5,11 @@ import { checkRateLimit } from "@/lib/server/getAuth";
 import { EMAIL_RE, validatePassword } from "@/lib/server/validation";
 
 export async function POST(req: NextRequest) {
+  // Registro público cerrado: las cuentas las crea un admin desde Administración
+  if (process.env.ALLOW_REGISTRATION !== "true") {
+    return NextResponse.json({ error: "El registro está cerrado. Pide tu cuenta al administrador." }, { status: 403 });
+  }
+
   try {
     const limited = await checkRateLimit(req);
     if (limited) return limited;

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { login } from "@/services/authService";
-import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -93,10 +92,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-5 text-center text-sm text-muted">
-          ¿No tienes cuenta?{" "}
-          <Link href="/register" className="font-semibold text-brand hover:text-brand-600">
-            Crear cuenta
-          </Link>
+          ¿No tienes cuenta? Pídela a tu administrador.
         </p>
       </div>
     </main>
