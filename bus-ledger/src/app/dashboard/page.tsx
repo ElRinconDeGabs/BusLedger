@@ -14,6 +14,7 @@ type Transaction = {
   id: number; amount: number; description: string;
   type: "INGRESO" | "GASTO"; date: string;
   busito?: { id: number; name: string };
+  voidedAt?: string | null;
 };
 type MonthlySummary = { month: string; ingresos: number; egresos: number; balance: number };
 
@@ -100,7 +101,7 @@ export default function DashboardPage() {
                     {tx.busito?.name ?? "—"} · {formatDay(tx.date)}
                   </p>
                 </div>
-                <p className={`shrink-0 text-sm font-semibold tabular-nums ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
+                <p className={`shrink-0 text-sm font-semibold tabular-nums ${tx.voidedAt ? "line-through opacity-50" : ""} ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
                   {tx.type === "INGRESO" ? "+" : "−"}{fmt(tx.amount)}
                 </p>
               </div>

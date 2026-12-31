@@ -9,6 +9,8 @@ import DashboardShell from "@/components/dashboard/dashboard-shell";
 import { ui } from "@/lib/ui";
 import { formatDay } from "@/lib/dates";
 import { useOwners } from "@/lib/use-owners";
+import { useMe } from "@/lib/use-me";
+import { canEditBusitos } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
 type TxType = "INGRESO" | "GASTO";
@@ -26,6 +28,7 @@ export default function BusitoDetailPage() {
   const [busito, setBusito] = useState<Busito | null>(null);
   const [saving, setSaving] = useState(false);
   const owners = useOwners();
+  const me = useMe();
   const [form, setForm] = useState({ name: "", description: "", plateNumber: "", capacity: "", model: "", year: "", status: "ACTIVO" as BusitoStatus, userId: "" });
 
   useEffect(() => { void load(); }, [id]);
@@ -137,7 +140,7 @@ export default function BusitoDetailPage() {
         </div>
 
         {/* Edit */}
-        <div className={ui.card}>
+        <div className={`${ui.card} ${me && canEditBusitos(me.role) ? "" : "hidden"}`}>
           <div className="border-b border-border px-5 py-4">
             <h2 className="text-sm font-semibold text-ink">Editar datos</h2>
           </div>

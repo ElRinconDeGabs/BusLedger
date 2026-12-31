@@ -55,6 +55,7 @@ export const ModelName = {
   User: 'User',
   Busito: 'Busito',
   Transaction: 'Transaction',
+  Attachment: 'Attachment',
   RateLimit: 'RateLimit'
 } as const
 
@@ -77,7 +78,8 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  closedThrough: 'closedThrough'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -127,10 +129,24 @@ export const TransactionScalarFieldEnum = {
   date: 'date',
   createdAt: 'createdAt',
   userId: 'userId',
-  busitoId: 'busitoId'
+  busitoId: 'busitoId',
+  voidedAt: 'voidedAt',
+  voidReason: 'voidReason',
+  voidedById: 'voidedById'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]
+
+
+export const AttachmentScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  mime: 'mime',
+  data: 'data',
+  createdAt: 'createdAt'
+} as const
+
+export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
 
 
 export const RateLimitScalarFieldEnum = {

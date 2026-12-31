@@ -38,6 +38,11 @@ export type Busito = Prisma.BusitoModel
  */
 export type Transaction = Prisma.TransactionModel
 /**
+ * Model Attachment
+ * 
+ */
+export type Attachment = Prisma.AttachmentModel
+/**
  * Model RateLimit
  * 
  */

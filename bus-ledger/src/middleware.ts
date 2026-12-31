@@ -27,6 +27,7 @@ export const config = {
     "/reportes/:path*",
     "/configuracion/:path*",
     "/admin/:path*",
+    "/importar",
     "/login",
     "/register",
   ],

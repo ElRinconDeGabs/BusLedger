@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserContext } from "@/lib/server/getAuth";
 import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory } from "@/lib/categories";
+import { seesOrg } from "@/lib/roles";
+import { closedError } from "@/lib/server/period";
 
 const MAX_LIMIT = 500;
 
@@ -41,7 +43,7 @@ export async function GET(req: NextRequest) {
     }
 
     const orgFilter =
-      ctx.role === "ADMIN"
+      seesOrg(ctx.role)
         ? { busito: { organizationId: ctx.organizationId } }
         : { userId: ctx.userId };
 
@@ -61,13 +63,17 @@ export async function GET(req: NextRequest) {
         where,
         orderBy: [{ date: "desc" }, { id: "desc" }],
         ...(limit ? { take: limit, skip: (page - 1) * limit } : {}),
-        include: { busito: { select: { id: true, name: true } } },
+        include: {
+          busito: { select: { id: true, name: true } },
+          user: { select: { name: true } },
+          attachments: { select: { id: true }, take: 1 },
+        },
       }),
       prisma.transaction.count({ where }),
     ]);
 
     return NextResponse.json(
-      transactions.map((t) => ({ ...t, amount: Number(t.amount) })),
+      transactions.map(({ attachments, user, ...t }) => ({ ...t, amount: Number(t.amount), createdBy: user.name, hasAttachment: attachments.length > 0 })),
       { headers: { "X-Total-Count": String(total) } }
     );
   } catch (error) {
@@ -117,12 +123,15 @@ export async function POST(req: NextRequest) {
           where: {
             id: busitoId,
             deletedAt: null,
-            ...(ctx.role === "ADMIN" ? { organizationId: ctx.organizationId } : { userId: ctx.userId }),
+            ...(seesOrg(ctx.role) ? { organizationId: ctx.organizationId } : { userId: ctx.userId }),
           },
           select: { id: true },
         })
       : null;
     if (!busito) return NextResponse.json({ error: "Busito no válido o sin acceso" }, { status: 400 });
+
+    const closed = await closedError(ctx.organizationId, date);
+    if (closed) return closed;
 
     const transaction = await prisma.transaction.create({
       data: {

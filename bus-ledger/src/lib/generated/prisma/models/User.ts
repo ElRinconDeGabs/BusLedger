@@ -539,10 +539,6 @@ export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type UserCreateNestedOneWithoutBusitosInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutBusitosInput, Prisma.UserUncheckedCreateWithoutBusitosInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutBusitosInput

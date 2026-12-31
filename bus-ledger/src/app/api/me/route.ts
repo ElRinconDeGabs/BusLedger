@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
         organizationId: true,
         locale: true,
         currency: true,
-        organization: { select: { name: true } },
+        organization: { select: { name: true, closedThrough: true } },
       },
     });
 
@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
       role: user.role,
       organizationId: user.organizationId,
       organizationName: user.organization.name,
+      closedThrough: user.organization.closedThrough,
       locale: user.locale,
       currency: user.currency,
     });

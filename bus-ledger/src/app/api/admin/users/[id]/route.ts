@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { requireAdmin } from "@/lib/server/getAuth";
 import { parseId, validatePassword } from "@/lib/server/validation";
+import { isRole } from "@/lib/roles";
 
 // Serializable: el conteo de admins y el cambio ocurren juntos o no ocurren
 const SERIALIZABLE = { isolationLevel: "Serializable" } as const;
@@ -15,7 +16,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const targetId = parseId((await params).id);
     const { role, password } = ((await req.json().catch(() => null)) ?? {}) as { role?: unknown; password?: unknown };
 
-    if (password === undefined && role !== "ADMIN" && role !== "USER") {
+    if (password === undefined && !isRole(role)) {
       return NextResponse.json({ error: "Rol inválido" }, { status: 400 });
     }
 
@@ -45,13 +46,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      if (role === "USER") {
+      if (role !== "ADMIN") {
         const otherAdmins = await tx.user.count({
           where: { organizationId: ctx.organizationId, role: "ADMIN", deletedAt: null, id: { not: target.id } },
         });
         if (otherAdmins === 0) return null;
       }
-      return tx.user.update({ where: { id: target.id }, data: { role: role as "ADMIN" | "USER" }, select });
+      return tx.user.update({ where: { id: target.id }, data: { role: isRole(role) ? role : undefined }, select });
     }, SERIALIZABLE);
 
     if (!updated) {

@@ -38,18 +38,21 @@ export type OrganizationMinAggregateOutputType = {
   id: number | null
   name: string | null
   createdAt: Date | null
+  closedThrough: Date | null
 }
 
 export type OrganizationMaxAggregateOutputType = {
   id: number | null
   name: string | null
   createdAt: Date | null
+  closedThrough: Date | null
 }
 
 export type OrganizationCountAggregateOutputType = {
   id: number
   name: number
   createdAt: number
+  closedThrough: number
   _all: number
 }
 
@@ -66,18 +69,21 @@ export type OrganizationMinAggregateInputType = {
   id?: true
   name?: true
   createdAt?: true
+  closedThrough?: true
 }
 
 export type OrganizationMaxAggregateInputType = {
   id?: true
   name?: true
   createdAt?: true
+  closedThrough?: true
 }
 
 export type OrganizationCountAggregateInputType = {
   id?: true
   name?: true
   createdAt?: true
+  closedThrough?: true
   _all?: true
 }
 
@@ -171,6 +177,7 @@ export type OrganizationGroupByOutputType = {
   id: number
   name: string
   createdAt: Date
+  closedThrough: Date | null
   _count: OrganizationCountAggregateOutputType | null
   _avg: OrganizationAvgAggregateOutputType | null
   _sum: OrganizationSumAggregateOutputType | null
@@ -200,6 +207,7 @@ export type OrganizationWhereInput = {
   id?: Prisma.IntFilter<"Organization"> | number
   name?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  closedThrough?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   users?: Prisma.UserListRelationFilter
   busitos?: Prisma.BusitoListRelationFilter
 }
@@ -208,6 +216,7 @@ export type OrganizationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  closedThrough?: Prisma.SortOrderInput | Prisma.SortOrder
   users?: Prisma.UserOrderByRelationAggregateInput
   busitos?: Prisma.BusitoOrderByRelationAggregateInput
 }
@@ -219,6 +228,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
   name?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  closedThrough?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   users?: Prisma.UserListRelationFilter
   busitos?: Prisma.BusitoListRelationFilter
 }, "id">
@@ -227,6 +237,7 @@ export type OrganizationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  closedThrough?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
   _avg?: Prisma.OrganizationAvgOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
@@ -241,11 +252,13 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Organization"> | number
   name?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
+  closedThrough?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
 }
 
 export type OrganizationCreateInput = {
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
   busitos?: Prisma.BusitoCreateNestedManyWithoutOrganizationInput
 }
@@ -254,6 +267,7 @@ export type OrganizationUncheckedCreateInput = {
   id?: number
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
   busitos?: Prisma.BusitoUncheckedCreateNestedManyWithoutOrganizationInput
 }
@@ -261,6 +275,7 @@ export type OrganizationUncheckedCreateInput = {
 export type OrganizationUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
   busitos?: Prisma.BusitoUpdateManyWithoutOrganizationNestedInput
 }
@@ -269,6 +284,7 @@ export type OrganizationUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
   busitos?: Prisma.BusitoUncheckedUpdateManyWithoutOrganizationNestedInput
 }
@@ -277,23 +293,27 @@ export type OrganizationCreateManyInput = {
   id?: number
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
 }
 
 export type OrganizationUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrganizationUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrganizationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  closedThrough?: Prisma.SortOrder
 }
 
 export type OrganizationAvgOrderByAggregateInput = {
@@ -304,12 +324,14 @@ export type OrganizationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  closedThrough?: Prisma.SortOrder
 }
 
 export type OrganizationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  closedThrough?: Prisma.SortOrder
 }
 
 export type OrganizationSumOrderByAggregateInput = {
@@ -327,6 +349,10 @@ export type StringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -368,6 +394,7 @@ export type OrganizationUpdateOneRequiredWithoutBusitosNestedInput = {
 export type OrganizationCreateWithoutUsersInput = {
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
   busitos?: Prisma.BusitoCreateNestedManyWithoutOrganizationInput
 }
 
@@ -375,6 +402,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   id?: number
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
   busitos?: Prisma.BusitoUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -397,6 +425,7 @@ export type OrganizationUpdateToOneWithWhereWithoutUsersInput = {
 export type OrganizationUpdateWithoutUsersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   busitos?: Prisma.BusitoUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -404,12 +433,14 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   busitos?: Prisma.BusitoUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBusitosInput = {
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
 }
 
@@ -417,6 +448,7 @@ export type OrganizationUncheckedCreateWithoutBusitosInput = {
   id?: number
   name: string
   createdAt?: Date | string
+  closedThrough?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -439,6 +471,7 @@ export type OrganizationUpdateToOneWithWhereWithoutBusitosInput = {
 export type OrganizationUpdateWithoutBusitosInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -446,6 +479,7 @@ export type OrganizationUncheckedUpdateWithoutBusitosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedThrough?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -493,6 +527,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   name?: boolean
   createdAt?: boolean
+  closedThrough?: boolean
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   busitos?: boolean | Prisma.Organization$busitosArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
@@ -502,21 +537,24 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   name?: boolean
   createdAt?: boolean
+  closedThrough?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   createdAt?: boolean
+  closedThrough?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectScalar = {
   id?: boolean
   name?: boolean
   createdAt?: boolean
+  closedThrough?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "createdAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "createdAt" | "closedThrough", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   busitos?: boolean | Prisma.Organization$busitosArgs<ExtArgs>
@@ -535,6 +573,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: number
     name: string
     createdAt: Date
+    closedThrough: Date | null
   }, ExtArgs["result"]["organization"]>
   composites: {}
 }
@@ -963,6 +1002,7 @@ export interface OrganizationFieldRefs {
   readonly id: Prisma.FieldRef<"Organization", 'Int'>
   readonly name: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly closedThrough: Prisma.FieldRef<"Organization", 'DateTime'>
 }
     
 

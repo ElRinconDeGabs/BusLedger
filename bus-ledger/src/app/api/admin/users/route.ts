@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { requireAdmin } from "@/lib/server/getAuth";
 import { EMAIL_RE, validatePassword } from "@/lib/server/validation";
+import { isRole } from "@/lib/roles";
 
 const USER_SELECT = {
   id: true,
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
     const data = {
       name,
       password: await bcrypt.hash(String(password), 10),
-      role: role === "ADMIN" ? ("ADMIN" as const) : ("USER" as const),
+      role: isRole(role) ? role : ("USER" as const),
     };
 
     // Un usuario dado de baja en esta organización se reactiva con su historial

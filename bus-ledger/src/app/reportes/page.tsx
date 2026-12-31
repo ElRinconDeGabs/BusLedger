@@ -6,10 +6,11 @@ import { formatMoney } from "@/lib/display-settings";
 import { useDisplaySettings } from "@/lib/use-display-settings";
 import { ui } from "@/lib/ui";
 import { downloadCsv } from "@/lib/csv";
+import { CATS } from "@/lib/categories";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, LineChart, Line } from "recharts";
 
 type Summary = { totals: { ingresos: number; egresos: number; balance: number }; monthly: { month: string; ingresos: number; egresos: number }[] };
-type Transaction = { id: number; amount: number; description: string; category?: string; date: string; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string } };
+type Transaction = { id: number; amount: number; description: string; category?: string; date: string; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string }; createdBy: string; voidedAt: string | null };
 type BusitoStat = { id: number; name: string; ingresos: number; egresos: number; balance: number; count: number };
 
 const PERIODS = [{ label: "3 meses", v: 3 }, { label: "6 meses", v: 6 }, { label: "12 meses", v: 12 }, { label: "Todo", v: 0 }];
@@ -21,6 +22,8 @@ export default function ReportesPage() {
   const [txs, setTxs]         = useState<Transaction[]>([]);
   const [period, setPeriod]   = useState(12);
   const [mounted, setMounted] = useState(false);
+  const [from, setFrom]       = useState("");
+  const [to, setTo]           = useState("");
 
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
@@ -31,6 +34,24 @@ export default function ReportesPage() {
   }, []);
 
   const fmt = (n: number) => formatMoney(n, settings);
+
+  // Movimientos vigentes dentro del rango elegido; alimentan el desglose y la exportación
+  const inRange = useMemo(() => txs.filter((t) => {
+    const day = t.date.slice(0, 10);
+    return !t.voidedAt && (!from || day >= from) && (!to || day <= to);
+  }), [txs, from, to]);
+
+  const byCategory = useMemo(() => {
+    const map = new Map<string, { type: "INGRESO" | "GASTO"; name: string; cents: number }>();
+    for (const t of inRange) {
+      const name = CATS[t.type].find((c) => c.value === t.category)?.label ?? "Sin categoría";
+      const key = `${t.type}|${name}`;
+      const row = map.get(key) ?? { type: t.type, name, cents: 0 };
+      row.cents += Math.round(t.amount * 100);
+      map.set(key, row);
+    }
+    return Array.from(map.values()).sort((a, b) => a.type.localeCompare(b.type) || b.cents - a.cents);
+  }, [inRange]);
 
   const monthly = useMemo(() => {
     if (!summary) return [];
@@ -46,7 +67,7 @@ export default function ReportesPage() {
 
   const busitoStats = useMemo((): BusitoStat[] => {
     const map = new Map<number, BusitoStat>();
-    for (const tx of txs) {
+    for (const tx of inRange) {
       if (!tx.busito) continue;
       const { id, name } = tx.busito;
       if (!map.has(id)) map.set(id, { id, name, ingresos: 0, egresos: 0, balance: 0, count: 0 });
@@ -56,7 +77,7 @@ export default function ReportesPage() {
       s.count++;
     }
     return Array.from(map.values()).sort((a, b) => b.ingresos - a.ingresos);
-  }, [txs]);
+  }, [inRange]);
 
   const balanceLine = useMemo(() => {
     let running = 0;
@@ -76,14 +97,33 @@ export default function ReportesPage() {
         ))}
         <button
           onClick={() => downloadCsv("transacciones.csv", [
-            ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto"],
-            ...txs.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2)]),
+            ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto", "Registrado por"],
+            ...inRange.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2), t.createdBy]),
           ])}
-          disabled={txs.length === 0}
+          disabled={inRange.length === 0}
           className={`${ui.btn.secondary} ml-auto`}
         >
           Exportar CSV
         </button>
+      </div>
+
+      {/* Date range */}
+      <div className={`${ui.card} p-5`}>
+        <h2 className="text-sm font-semibold text-ink">Resumen por categoría</h2>
+        <p className="text-xs text-muted">El rango de fechas aplica a este resumen, al rendimiento por busito y a la exportación.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="text-xs text-muted">Desde<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={ui.input} /></label>
+          <label className="text-xs text-muted">Hasta<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={ui.input} /></label>
+        </div>
+        <ul className="mt-3 divide-y divide-border text-sm">
+          {byCategory.map((c) => (
+            <li key={`${c.type}${c.name}`} className="flex justify-between py-2">
+              <span className="text-muted">{c.type === "INGRESO" ? "Ingreso" : "Gasto"} · {c.name}</span>
+              <span className={`font-semibold tabular-nums ${c.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>{fmt(c.cents / 100)}</span>
+            </li>
+          ))}
+          {byCategory.length === 0 && <li className="py-4 text-center text-muted">Sin movimientos en el rango.</li>}
+        </ul>
       </div>
 
       {/* Summary stats */}

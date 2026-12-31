@@ -3,12 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { getUserContext } from "@/lib/server/getAuth";
 import { resolveOwner, parseBusitoNumbers } from "@/lib/server/busitos";
 import { parseId } from "@/lib/server/validation";
+import { canEditBusitos, seesOrg, type Role } from "@/lib/roles";
 
 const VALID_STATUS = new Set(["ACTIVO", "INACTIVO", "EN_MANTENIMIENTO"]);
 
 function buildWhere(raw: string, ctx: { role: string; userId: number; organizationId: number }) {
   const id = parseId(raw) ?? 0;
-  return ctx.role === "ADMIN"
+  return seesOrg(ctx.role as Role)
     ? { id, deletedAt: null, organizationId: ctx.organizationId }
     : { id, deletedAt: null, userId: ctx.userId };
 }
@@ -23,6 +24,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       where: buildWhere(id, ctx),
       include: {
         transactions: {
+          where: { voidedAt: null },
           orderBy: { date: "desc" },
           take: 50,
         },
@@ -40,6 +42,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  if (!canEditBusitos(ctx.role)) return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
 
   try {
     const { id } = await params;
@@ -91,6 +94,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  if (!canEditBusitos(ctx.role)) return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
 
   try {
     const { id } = await params;

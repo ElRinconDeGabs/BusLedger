@@ -12,7 +12,7 @@ type BusitoCardProps = {
   year?: number;
   status?: BusitoStatus;
   createdAt: string;
-  onDelete: (id: number) => Promise<void>;
+  onDelete?: (id: number) => Promise<void>;
 };
 
 const statusBadge: Record<BusitoStatus, string> = {
@@ -58,20 +58,22 @@ export default function BusitoCard({
         <span className="text-xs text-faint">
           {new Date(createdAt).toLocaleDateString("es-PA", { day: "numeric", month: "short", year: "numeric" })}
         </span>
-        <div className="flex gap-1.5">
-          <Link
-            href={`/busitos/${id}`}
-            className="rounded border border-border px-2.5 py-1 text-xs font-medium text-muted transition hover:border-border-2 hover:text-ink"
-          >
-            Editar
-          </Link>
-          <button
-            onClick={() => void onDelete(id)}
-            className="rounded border border-danger-100 bg-danger-50 px-2.5 py-1 text-xs font-medium text-danger transition hover:bg-danger-100"
-          >
-            Eliminar
-          </button>
-        </div>
+        {onDelete && (
+          <div className="flex gap-1.5">
+            <Link
+              href={`/busitos/${id}`}
+              className="rounded border border-border px-2.5 py-1 text-xs font-medium text-muted transition hover:border-border-2 hover:text-ink"
+            >
+              Editar
+            </Link>
+            <button
+              onClick={() => void onDelete(id)}
+              className="rounded border border-danger-100 bg-danger-50 px-2.5 py-1 text-xs font-medium text-danger transition hover:bg-danger-100"
+            >
+              Dar de baja
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );

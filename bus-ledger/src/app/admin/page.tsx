@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
 import { ui } from "@/lib/ui";
+import { ROLE_LABEL, type Role } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
-type OrgUser = { id: number; name: string; email: string; role: "ADMIN" | "USER"; createdAt: string; _count: { busitos: number; transactions: number } };
-type Me = { role: "ADMIN" | "USER"; id: number; organizationName: string };
-const empty = { name: "", email: "", password: "", role: "USER" as "ADMIN" | "USER" };
+type OrgUser = { id: number; name: string; email: string; role: Role; createdAt: string; _count: { busitos: number; transactions: number } };
+type Me = { role: Role; id: number; organizationName: string; closedThrough: string | null };
+const empty = { name: "", email: "", password: "", role: "USER" as Role };
 
 export default function AdminPage() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [orgName, setOrg]   = useState("");
   const [savOrg, setSavOrg] = useState(false);
+  const [closed, setClosed] = useState("");
 
   useEffect(() => { void boot(); }, []);
 
@@ -28,7 +30,7 @@ export default function AdminPage() {
     if (!mR.ok) { router.push("/dashboard"); return; }
     const m = (await mR.json()) as Me;
     if (m.role !== "ADMIN") { router.push("/dashboard"); return; }
-    setMe(m); setOrg(m.organizationName);
+    setMe(m); setOrg(m.organizationName); setClosed(m.closedThrough?.slice(0, 10) ?? "");
     if (uR.ok) setUsers((await uR.json()) as OrgUser[]);
     setLoad(false);
   };
@@ -45,7 +47,15 @@ export default function AdminPage() {
     } finally { setSaving(false); }
   };
 
-  const changeRole = async (userId: number, role: "ADMIN" | "USER") => {
+  const saveClosed = async (value: string) => {
+    const r = await fetch("/api/admin/organization", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ closedThrough: value || null }) });
+    const d = await r.json() as { error?: string };
+    if (!r.ok) { toast.error(d.error ?? "Error"); return; }
+    setClosed(value);
+    toast.success(value ? "Periodo cerrado" : "Periodo reabierto");
+  };
+
+  const changeRole = async (userId: number, role: Role) => {
     const r = await fetch(`/api/admin/users/${userId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role }) });
     const d = await r.json() as { error?: string };
     if (!r.ok) { toast.error(d.error ?? "Error"); return; }
@@ -53,11 +63,11 @@ export default function AdminPage() {
   };
 
   const del = async (u: OrgUser) => {
-    if (!confirm(`¿Eliminar a ${u.name}?`)) return;
+    if (!confirm(`¿Dar de baja a ${u.name}? Su historial se conserva.`)) return;
     const r = await fetch(`/api/admin/users/${u.id}`, { method: "DELETE" });
     const d = await r.json() as { error?: string };
     if (!r.ok) { toast.error(d.error ?? "Error"); return; }
-    toast.success("Eliminado"); await reload();
+    toast.success("Dado de baja"); await reload();
   };
 
   const resetPassword = async (u: OrgUser) => {
@@ -82,6 +92,7 @@ export default function AdminPage() {
   if (loading) return <DashboardShell title="Administración" currentPath="/admin"><div className="py-16 text-center text-sm text-muted">Cargando...</div></DashboardShell>;
 
   const admins = users.filter((u) => u.role === "ADMIN").length;
+  const options = (Object.keys(ROLE_LABEL) as Role[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>);
 
   return (
     <DashboardShell title="Administración" currentPath="/admin">
@@ -117,7 +128,7 @@ export default function AdminPage() {
               <div><label className={ui.label}>Nombre *</label><input placeholder="Juan Pérez" value={form.name} onChange={(e) => setF((f) => ({ ...f, name: e.target.value }))} required className={ui.input} /></div>
               <div><label className={ui.label}>Correo *</label><input type="email" placeholder="email@correo.com" value={form.email} onChange={(e) => setF((f) => ({ ...f, email: e.target.value }))} required className={ui.input} /></div>
               <div><label className={ui.label}>Contraseña *</label><input type="password" placeholder="Temporal" value={form.password} onChange={(e) => setF((f) => ({ ...f, password: e.target.value }))} required className={ui.input} /></div>
-              <div><label className={ui.label}>Rol</label><select value={form.role} onChange={(e) => setF((f) => ({ ...f, role: e.target.value as "ADMIN" | "USER" }))} className={ui.select}><option value="USER">Usuario</option><option value="ADMIN">Administrador</option></select></div>
+              <div><label className={ui.label}>Rol</label><select value={form.role} onChange={(e) => setF((f) => ({ ...f, role: e.target.value as Role }))} className={ui.select}>{options}</select></div>
             </div>
             <p className="mt-2 text-xs text-muted">Mínimo 8 caracteres con letras y números.</p>
             <div className="mt-4 flex justify-end gap-2">
@@ -143,7 +154,7 @@ export default function AdminPage() {
                   <td className="px-5 py-3"><p className="font-medium text-ink">{u.name}</p><p className="text-xs text-muted">{u.email}</p></td>
                   <td className="px-5 py-3">
                     <span className={`rounded px-2 py-0.5 text-xs font-medium ${u.role === "ADMIN" ? "bg-brand-100 text-brand-700" : "bg-surface-2 text-muted"}`}>
-                      {u.role === "ADMIN" ? "Admin" : "Usuario"}
+                      {ROLE_LABEL[u.role]}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-sm text-muted">{u._count.busitos}</td>
@@ -153,9 +164,9 @@ export default function AdminPage() {
                     {u.id === me?.id
                       ? <span className="text-xs text-faint">Tú</span>
                       : <div className="flex gap-1.5">
-                          <button onClick={() => changeRole(u.id, u.role === "ADMIN" ? "USER" : "ADMIN")} className={`${ui.btn.secondary} py-1 px-2.5 text-xs`}>{u.role === "ADMIN" ? "→ Usuario" : "→ Admin"}</button>
+                          <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value as Role)} className="rounded border border-border bg-surface px-2 py-1 text-xs">{options}</select>
                           <button onClick={() => resetPassword(u)} className={`${ui.btn.secondary} py-1 px-2.5 text-xs`}>Contraseña</button>
-                          <button onClick={() => del(u)} className={`${ui.btn.danger} py-1 px-2.5 text-xs`}>Eliminar</button>
+                          <button onClick={() => del(u)} className={`${ui.btn.danger} py-1 px-2.5 text-xs`}>Dar de baja</button>
                         </div>
                     }
                   </td>
@@ -171,19 +182,32 @@ export default function AdminPage() {
             <div key={u.id} className="p-4">
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div><p className="text-sm font-medium text-ink">{u.name}</p><p className="text-xs text-muted">{u.email}</p></div>
-                <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${u.role === "ADMIN" ? "bg-brand-100 text-brand-700" : "bg-surface-2 text-muted"}`}>{u.role === "ADMIN" ? "Admin" : "Usuario"}</span>
+                <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${u.role === "ADMIN" ? "bg-brand-100 text-brand-700" : "bg-surface-2 text-muted"}`}>{ROLE_LABEL[u.role]}</span>
               </div>
               <p className="text-xs text-muted mb-3">{u._count.busitos} busitos · {u._count.transactions} transacciones</p>
               {u.id !== me?.id && (
                 <div className="flex gap-2">
-                  <button onClick={() => changeRole(u.id, u.role === "ADMIN" ? "USER" : "ADMIN")} className={`${ui.btn.secondary} py-1.5 px-2.5 text-xs`}>{u.role === "ADMIN" ? "→ Usuario" : "→ Admin"}</button>
+                  <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value as Role)} className="rounded border border-border bg-surface px-2 py-1.5 text-xs">{options}</select>
                   <button onClick={() => resetPassword(u)} className={`${ui.btn.secondary} py-1.5 px-2.5 text-xs`}>Contraseña</button>
-                  <button onClick={() => del(u)} className={`${ui.btn.danger} py-1.5 px-2.5 text-xs`}>Eliminar</button>
+                  <button onClick={() => del(u)} className={`${ui.btn.danger} py-1.5 px-2.5 text-xs`}>Dar de baja</button>
                 </div>
               )}
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Period closing */}
+      <div className={ui.card}>
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="text-sm font-semibold text-ink">Cierre de periodo</h2>
+          <p className="text-xs text-muted">{closed ? `Cerrado hasta ${closed}: nadie puede registrar ni cambiar movimientos de esas fechas.` : "No hay periodos cerrados."}</p>
+        </div>
+        <form onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get("closed"); if (v) void saveClosed(String(v)); }} className="flex flex-wrap gap-3 p-5">
+          <input key={closed} type="date" name="closed" defaultValue={closed} required className={`${ui.input} flex-1`} />
+          <button type="submit" className={ui.btn.primary}>Cerrar hasta esa fecha</button>
+          {closed && <button type="button" onClick={() => void saveClosed("")} className={ui.btn.secondary}>Reabrir</button>}
+        </form>
       </div>
 
       {/* Org */}

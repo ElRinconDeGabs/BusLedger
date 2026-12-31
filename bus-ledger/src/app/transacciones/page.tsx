@@ -7,10 +7,12 @@ import { useDisplaySettings } from "@/lib/use-display-settings";
 import { ui } from "@/lib/ui";
 import { CATS, type TxType } from "@/lib/categories";
 import { formatDay, today } from "@/lib/dates";
+import { useMe } from "@/lib/use-me";
+import { canVoid } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
 type Busito = { id: number; name: string };
-type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string } };
+type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string }; createdBy: string; hasAttachment: boolean; voidedAt: string | null; voidReason: string | null };
 
 const PAGE_SIZE = 50;
 
@@ -28,14 +30,19 @@ export default function TransaccionesPage() {
   const [saving, setSaving]   = useState(false);
   const [page, setPage]       = useState(1);
   const [total, setTotal]     = useState(0);
+  const [from, setFrom]       = useState("");
+  const [to, setTo]           = useState("");
+  const me = useMe();
 
-  useEffect(() => { void load(); }, [page, search, typeFilter, busFilter]);
+  useEffect(() => { void load(); }, [page, search, typeFilter, busFilter, from, to]);
 
   const load = async () => {
     const query = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page) });
     if (search) query.set("search", search);
     if (typeFilter !== "all") query.set("type", typeFilter);
     if (busFilter !== "all") query.set("busitoId", busFilter);
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
     const [bRes, tRes] = await Promise.all([fetch("/api/busitos"), fetch(`/api/transactions?${query}`)]);
     if (bRes.ok) { const d = (await bRes.json()) as Busito[]; setBusitos(d); setForm((f) => ({ ...f, busitoId: f.busitoId || String(d[0]?.id ?? "") })); }
     if (tRes.ok) {
@@ -62,11 +69,39 @@ export default function TransaccionesPage() {
     } finally { setCreating(false); }
   };
 
-  const remove = async (id: number) => {
-    if (!confirm("¿Eliminar esta transacción?")) return;
-    const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
-    if (res.ok) { toast.success("Eliminada"); await load(); } else toast.error("Error");
+  const voidTx = async (tx: Transaction) => {
+    const reason = prompt(`Motivo para anular "${tx.description}" (quedará en el historial):`);
+    if (!reason) return;
+    const res = await fetch(`/api/transactions/${tx.id}/void`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) });
+    if (res.ok) { toast.success("Anulada"); await load(); }
+    else { const d = await res.json() as { error?: string }; toast.error(d.error ?? "Error"); }
   };
+
+  const upload = async (id: number, file: File | undefined) => {
+    if (!file) return;
+    const body = new FormData();
+    body.set("file", file);
+    const res = await fetch(`/api/transactions/${id}/attachment`, { method: "POST", body });
+    if (res.ok) { toast.success("Factura guardada"); await load(); }
+    else { const d = await res.json().catch(() => ({})) as { error?: string }; toast.error(d.error ?? "Error al subir"); }
+  };
+
+  const actions = (tx: Transaction) => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {tx.hasAttachment && <a href={`/api/transactions/${tx.id}/attachment`} target="_blank" rel="noreferrer" className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Ver factura</a>}
+      {!tx.voidedAt && (
+        <>
+          <label className={ui.btn.secondary + " cursor-pointer py-1 px-2.5 text-xs"}>
+            {tx.hasAttachment ? "Cambiar" : "Adjuntar"}
+            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => { void upload(tx.id, e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          <button onClick={() => openEdit(tx)} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Editar</button>
+          {me && canVoid(me.role) && <button onClick={() => void voidTx(tx)} className={ui.btn.danger + " py-1 px-2.5 text-xs"}>Anular</button>}
+        </>
+      )}
+      {tx.voidedAt && <span className="text-xs text-danger">Anulada: {tx.voidReason}</span>}
+    </div>
+  );
 
   const openEdit = (tx: Transaction) => { setEditing(tx); setEdit({ description: tx.description, amount: String(tx.amount), type: tx.type, category: tx.category ?? "", date: tx.date.slice(0, 10) }); };
 
@@ -158,6 +193,8 @@ export default function TransaccionesPage() {
               <option value="all">Todos los busitos</option>
               {busitos.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
+            <label className="text-xs text-muted">Desde<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className={ui.input} /></label>
+            <label className="text-xs text-muted">Hasta<input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} className={ui.input} /></label>
           </div>
 
           {/* Mobile */}
@@ -170,15 +207,14 @@ export default function TransaccionesPage() {
                     {tx.type === "INGRESO" ? "Ingreso" : "Gasto"}
                   </span>
                 </div>
-                <p className="text-xs text-muted mb-2">{formatDay(tx.date)} · {tx.busito?.name ?? "—"}{tx.category ? ` · ${tx.category}` : ""}</p>
+                <p className="text-xs text-muted mb-2">{formatDay(tx.date)} · {tx.busito?.name ?? "—"}{tx.category ? ` · ${tx.category}` : ""} · por {tx.createdBy}</p>
                 <div className="flex items-center justify-between">
-                  <p className={`text-base font-bold tabular-nums ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
+                  <p className={`text-base font-bold tabular-nums ${tx.voidedAt ? "line-through opacity-50" : ""} ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
                     {tx.type === "INGRESO" ? "+" : "−"}{fmt(tx.amount)}
                   </p>
-                  <div className="flex gap-1.5">
-                    <button onClick={() => openEdit(tx)} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Editar</button>
-                    <button onClick={() => remove(tx.id)} className={ui.btn.danger + " py-1 px-2.5 text-xs"}>Eliminar</button>
-                  </div>
+                </div>
+                <div className="mt-2">
+                  {actions(tx)}
                 </div>
               </div>
             ))}
@@ -190,7 +226,7 @@ export default function TransaccionesPage() {
             <table className="min-w-full text-sm">
               <thead className="border-b border-border">
                 <tr>
-                  {["Fecha", "Descripción", "Categoría", "Tipo", "Monto", "Busito", ""].map((h) => (
+                  {["Fecha", "Descripción", "Categoría", "Tipo", "Monto", "Busito", "Registrado por", ""].map((h) => (
                     <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-muted">{h}</th>
                   ))}
                 </tr>
@@ -206,20 +242,18 @@ export default function TransaccionesPage() {
                         {tx.type === "INGRESO" ? "Ingreso" : "Gasto"}
                       </span>
                     </td>
-                    <td className={`px-4 py-3 font-semibold tabular-nums whitespace-nowrap ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
+                    <td className={`px-4 py-3 font-semibold tabular-nums whitespace-nowrap ${tx.voidedAt ? "line-through opacity-50" : ""} ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
                       {tx.type === "INGRESO" ? "+" : "−"}{fmt(tx.amount)}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{tx.busito?.name ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{tx.createdBy}</td>
                     <td className="px-4 py-3">
-                      <div className="flex gap-1.5">
-                        <button onClick={() => openEdit(tx)} className={ui.btn.secondary + " py-1 px-2.5 text-xs"}>Editar</button>
-                        <button onClick={() => remove(tx.id)} className={ui.btn.danger + " py-1 px-2.5 text-xs"}>Eliminar</button>
-                      </div>
+                      {actions(tx)}
                     </td>
                   </tr>
                 ))}
                 {txs.length === 0 && (
-                  <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-muted">Sin resultados.</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-12 text-center text-sm text-muted">Sin resultados.</td></tr>
                 )}
               </tbody>
             </table>

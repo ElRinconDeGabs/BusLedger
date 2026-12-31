@@ -5,6 +5,8 @@ import DashboardShell from "@/components/dashboard/dashboard-shell";
 import BusitoCard from "@/components/dashboard/busito-card";
 import { ui } from "@/lib/ui";
 import { useOwners } from "@/lib/use-owners";
+import { useMe } from "@/lib/use-me";
+import { canEditBusitos } from "@/lib/roles";
 import * as toast from "@/lib/toast";
 
 type BusitoStatus = "ACTIVO" | "INACTIVO" | "EN_MANTENIMIENTO";
@@ -19,6 +21,8 @@ export default function BusitosPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm]         = useState(empty);
   const owners = useOwners();
+  const me = useMe();
+  const canEdit = !!me && canEditBusitos(me.role);
 
   useEffect(() => { void fetch_(); }, []);
 
@@ -45,10 +49,10 @@ export default function BusitosPage() {
   };
 
   const remove = async (id: number) => {
-    if (!confirm("¿Eliminar este busito? Sus transacciones se conservan en el historial.")) return;
+    if (!confirm("¿Dar de baja este busito? Sus transacciones se conservan en el historial.")) return;
     const res = await fetch(`/api/busitos/${id}`, { method: "DELETE" });
-    if (res.ok) { toast.success("Eliminado"); await fetch_(); }
-    else toast.error("Error al eliminar");
+    if (res.ok) { toast.success("Dado de baja"); await fetch_(); }
+    else toast.error("Error al dar de baja");
   };
 
   return (
@@ -60,9 +64,11 @@ export default function BusitosPage() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => void fetch_()} className={ui.btn.secondary}>Actualizar</button>
-          <button onClick={() => setShowForm((o) => !o)} className={ui.btn.primary}>
-            {showForm ? "Cancelar" : "Nuevo busito"}
-          </button>
+          {canEdit && (
+            <button onClick={() => setShowForm((o) => !o)} className={ui.btn.primary}>
+              {showForm ? "Cancelar" : "Nuevo busito"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -132,12 +138,12 @@ export default function BusitosPage() {
       ) : busitos.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border py-16 text-center">
           <p className="text-sm text-muted mb-3">Aún no hay busitos registrados.</p>
-          <button onClick={() => setShowForm(true)} className={ui.btn.primary}>Registrar primer busito</button>
+          {canEdit && <button onClick={() => setShowForm(true)} className={ui.btn.primary}>Registrar primer busito</button>}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {busitos.map((b) => (
-            <BusitoCard key={b.id} {...b} onDelete={remove} />
+            <BusitoCard key={b.id} {...b} onDelete={canEdit ? remove : undefined} />
           ))}
         </div>
       )}

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ROLE_LABEL, type Role } from "@/lib/roles";
 
-type User = { name: string; email: string; role?: "ADMIN" | "USER" };
+type User = { name: string; email: string; role?: Role };
 type TopbarProps = {
   title: string;
   user: User | null;
@@ -63,9 +64,9 @@ export default function Topbar({ title, user, sidebarCollapsed, onMenuClick, onL
           <div className="hidden text-left sm:block">
             <p className="text-sm font-medium text-ink leading-none">{user?.name ?? "..."}</p>
           </div>
-          {user?.role === "ADMIN" && (
+          {user?.role && user.role !== "USER" && (
             <span className="hidden rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 sm:block">
-              Admin
+              {ROLE_LABEL[user.role]}
             </span>
           )}
         </button>

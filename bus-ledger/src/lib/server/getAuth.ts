@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
+import type { Role } from "@/lib/roles";
 
 export const AUTH_COOKIE = "auth_token";
 
 export type TokenPayload = {
   userId: number;
   organizationId: number;
-  role: "ADMIN" | "USER";
+  role: Role;
 };
 
 // El token solo identifica al usuario: rol, organización y baja se leen de la BD en cada request

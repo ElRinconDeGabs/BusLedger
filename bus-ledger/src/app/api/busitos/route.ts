@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserContext } from "@/lib/server/getAuth";
+import { canEditBusitos, seesOrg } from "@/lib/roles";
 import { resolveOwner, parseBusitoNumbers } from "@/lib/server/busitos";
 
 const VALID_STATUS = new Set(["ACTIVO", "INACTIVO", "EN_MANTENIMIENTO"]);
@@ -12,14 +13,14 @@ export async function GET(req: NextRequest) {
   try {
     const where = {
       deletedAt: null,
-      ...(ctx.role === "ADMIN" ? { organizationId: ctx.organizationId } : { userId: ctx.userId }),
+      ...(seesOrg(ctx.role) ? { organizationId: ctx.organizationId } : { userId: ctx.userId }),
     };
 
     const busitos = await prisma.busito.findMany({
       where,
       orderBy: { createdAt: "desc" },
       include:
-        ctx.role === "ADMIN"
+        seesOrg(ctx.role)
           ? { user: { select: { id: true, name: true } } }
           : undefined,
     });
@@ -33,6 +34,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  if (!canEditBusitos(ctx.role)) return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
 
   try {
     const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;

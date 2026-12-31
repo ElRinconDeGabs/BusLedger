@@ -3,34 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserContext } from "@/lib/server/getAuth";
 import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
 import { isValidCategory, type TxType } from "@/lib/categories";
-
-async function findTx(id: number, ctx: { role: string; userId: number; organizationId: number }) {
-  return prisma.transaction.findFirst({
-    where:
-      ctx.role === "ADMIN"
-        ? { id, busito: { organizationId: ctx.organizationId } }
-        : { id, userId: ctx.userId },
-    select: { id: true, type: true, category: true },
-  });
-}
-
-export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const ctx = await getUserContext(req);
-  if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-
-  try {
-    const { id } = await params;
-    const txId = parseId(id);
-    const tx = txId ? await findTx(txId, ctx) : null;
-    if (!tx) return NextResponse.json({ error: "Transacción no encontrada" }, { status: 404 });
-
-    await prisma.transaction.delete({ where: { id: tx.id } });
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error("Error deleting transaction:", error);
-    return NextResponse.json({ error: "Error al eliminar transacción" }, { status: 500 });
-  }
-}
+import { findTx } from "@/lib/server/transactions";
+import { closedError } from "@/lib/server/period";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await getUserContext(req);
@@ -43,6 +17,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const txId = parseId(id);
     const tx = txId ? await findTx(txId, ctx) : null;
     if (!tx) return NextResponse.json({ error: "Transacción no encontrada" }, { status: 404 });
+
+    if (tx.voidedAt) return NextResponse.json({ error: "Un movimiento anulado no se puede editar" }, { status: 400 });
+
+    // Ni el movimiento actual ni su nueva fecha pueden caer en un periodo cerrado
+    const closed = await closedError(ctx.organizationId, tx.date, body.date ? new Date(String(body.date)) : tx.date);
+    if (closed) return closed;
 
     const updateData: Record<string, unknown> = {};
 

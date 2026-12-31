@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserContext } from "@/lib/server/getAuth";
+import { seesOrg } from "@/lib/roles";
 
 export async function GET(req: NextRequest) {
   const ctx = await getUserContext(req);
@@ -8,12 +9,12 @@ export async function GET(req: NextRequest) {
 
   try {
     const where =
-      ctx.role === "ADMIN"
+      seesOrg(ctx.role)
         ? { busito: { organizationId: ctx.organizationId } }
         : { userId: ctx.userId };
 
     const txs = await prisma.transaction.findMany({
-      where,
+      where: { ...where, voidedAt: null },
       select: { amount: true, type: true, date: true },
       orderBy: { date: "asc" },
     });
