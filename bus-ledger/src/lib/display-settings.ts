@@ -75,6 +75,7 @@ export function formatMoney(value: number, settings: DisplaySettings): string {
     return new Intl.NumberFormat(settings.locale, {
       style: "currency",
       currency: settings.currency,
+      currencyDisplay: "narrowSymbol",
       maximumFractionDigits: 2,
     }).format(value);
   } catch {

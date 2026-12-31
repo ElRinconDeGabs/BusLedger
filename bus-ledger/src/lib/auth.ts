@@ -1,6 +1,6 @@
 // Removed server-side logic (cookies) to avoid mixing with client-side logic
 
-export function saveUserSession(user: any) {
+export function saveUserSession(user: unknown) {
   if (typeof window !== "undefined") {
     localStorage.setItem("user", JSON.stringify(user));
   }

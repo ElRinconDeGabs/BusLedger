@@ -1,6 +1,6 @@
 export type Role = "ADMIN" | "USER" | "CONTABLE" | "OFICINA";
 
-export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Admin", CONTABLE: "Contable", OFICINA: "Oficina", USER: "Usuario" };
+export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Administrador", CONTABLE: "Contable", OFICINA: "Asistente", USER: "Usuario de busito" };
 
 export const isRole = (v: unknown): v is Role => typeof v === "string" && Object.hasOwn(ROLE_LABEL, v);
 

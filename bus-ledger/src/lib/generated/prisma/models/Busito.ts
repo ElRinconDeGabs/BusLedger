@@ -299,6 +299,7 @@ export type BusitoWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
+  services?: Prisma.ServiceListRelationFilter
 }
 
 export type BusitoOrderByWithRelationInput = {
@@ -318,6 +319,7 @@ export type BusitoOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
+  services?: Prisma.ServiceOrderByRelationAggregateInput
 }
 
 export type BusitoWhereUniqueInput = Prisma.AtLeast<{
@@ -340,6 +342,7 @@ export type BusitoWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
+  services?: Prisma.ServiceListRelationFilter
 }, "id">
 
 export type BusitoOrderByWithAggregationInput = {
@@ -396,6 +399,7 @@ export type BusitoCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutBusitosInput
   organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
+  services?: Prisma.ServiceCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoUncheckedCreateInput = {
@@ -413,6 +417,7 @@ export type BusitoUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoUpdateInput = {
@@ -429,6 +434,7 @@ export type BusitoUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoUncheckedUpdateInput = {
@@ -446,6 +452,7 @@ export type BusitoUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoCreateManyInput = {
@@ -688,6 +695,22 @@ export type BusitoUpdateOneWithoutTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusitoUpdateToOneWithWhereWithoutTransactionsInput, Prisma.BusitoUpdateWithoutTransactionsInput>, Prisma.BusitoUncheckedUpdateWithoutTransactionsInput>
 }
 
+export type BusitoCreateNestedOneWithoutServicesInput = {
+  create?: Prisma.XOR<Prisma.BusitoCreateWithoutServicesInput, Prisma.BusitoUncheckedCreateWithoutServicesInput>
+  connectOrCreate?: Prisma.BusitoCreateOrConnectWithoutServicesInput
+  connect?: Prisma.BusitoWhereUniqueInput
+}
+
+export type BusitoUpdateOneWithoutServicesNestedInput = {
+  create?: Prisma.XOR<Prisma.BusitoCreateWithoutServicesInput, Prisma.BusitoUncheckedCreateWithoutServicesInput>
+  connectOrCreate?: Prisma.BusitoCreateOrConnectWithoutServicesInput
+  upsert?: Prisma.BusitoUpsertWithoutServicesInput
+  disconnect?: Prisma.BusitoWhereInput | boolean
+  delete?: Prisma.BusitoWhereInput | boolean
+  connect?: Prisma.BusitoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusitoUpdateToOneWithWhereWithoutServicesInput, Prisma.BusitoUpdateWithoutServicesInput>, Prisma.BusitoUncheckedUpdateWithoutServicesInput>
+}
+
 export type BusitoCreateWithoutOrganizationInput = {
   name: string
   description?: string | null
@@ -701,6 +724,7 @@ export type BusitoCreateWithoutOrganizationInput = {
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutBusitosInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
+  services?: Prisma.ServiceCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoUncheckedCreateWithoutOrganizationInput = {
@@ -717,6 +741,7 @@ export type BusitoUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoCreateOrConnectWithoutOrganizationInput = {
@@ -777,6 +802,7 @@ export type BusitoCreateWithoutUserInput = {
   deletedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
+  services?: Prisma.ServiceCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoUncheckedCreateWithoutUserInput = {
@@ -793,6 +819,7 @@ export type BusitoUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoCreateOrConnectWithoutUserInput = {
@@ -834,6 +861,7 @@ export type BusitoCreateWithoutTransactionsInput = {
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutBusitosInput
   organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
+  services?: Prisma.ServiceCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoUncheckedCreateWithoutTransactionsInput = {
@@ -850,6 +878,7 @@ export type BusitoUncheckedCreateWithoutTransactionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusitoInput
 }
 
 export type BusitoCreateOrConnectWithoutTransactionsInput = {
@@ -881,6 +910,7 @@ export type BusitoUpdateWithoutTransactionsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoUncheckedUpdateWithoutTransactionsInput = {
@@ -897,6 +927,89 @@ export type BusitoUncheckedUpdateWithoutTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutBusitoNestedInput
+}
+
+export type BusitoCreateWithoutServicesInput = {
+  name: string
+  description?: string | null
+  plateNumber?: string | null
+  capacity?: number | null
+  model?: string | null
+  year?: number | null
+  status?: $Enums.BusitoStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutBusitosInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
+}
+
+export type BusitoUncheckedCreateWithoutServicesInput = {
+  id?: number
+  name: string
+  description?: string | null
+  plateNumber?: string | null
+  capacity?: number | null
+  model?: string | null
+  year?: number | null
+  status?: $Enums.BusitoStatus
+  userId: number
+  organizationId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
+}
+
+export type BusitoCreateOrConnectWithoutServicesInput = {
+  where: Prisma.BusitoWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusitoCreateWithoutServicesInput, Prisma.BusitoUncheckedCreateWithoutServicesInput>
+}
+
+export type BusitoUpsertWithoutServicesInput = {
+  update: Prisma.XOR<Prisma.BusitoUpdateWithoutServicesInput, Prisma.BusitoUncheckedUpdateWithoutServicesInput>
+  create: Prisma.XOR<Prisma.BusitoCreateWithoutServicesInput, Prisma.BusitoUncheckedCreateWithoutServicesInput>
+  where?: Prisma.BusitoWhereInput
+}
+
+export type BusitoUpdateToOneWithWhereWithoutServicesInput = {
+  where?: Prisma.BusitoWhereInput
+  data: Prisma.XOR<Prisma.BusitoUpdateWithoutServicesInput, Prisma.BusitoUncheckedUpdateWithoutServicesInput>
+}
+
+export type BusitoUpdateWithoutServicesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plateNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
+}
+
+export type BusitoUncheckedUpdateWithoutServicesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plateNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoCreateManyOrganizationInput = {
@@ -927,6 +1040,7 @@ export type BusitoUpdateWithoutOrganizationInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoUncheckedUpdateWithoutOrganizationInput = {
@@ -943,6 +1057,7 @@ export type BusitoUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoUncheckedUpdateManyWithoutOrganizationInput = {
@@ -988,6 +1103,7 @@ export type BusitoUpdateWithoutUserInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoUncheckedUpdateWithoutUserInput = {
@@ -1004,6 +1120,7 @@ export type BusitoUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
 export type BusitoUncheckedUpdateManyWithoutUserInput = {
@@ -1028,10 +1145,12 @@ export type BusitoUncheckedUpdateManyWithoutUserInput = {
 
 export type BusitoCountOutputType = {
   transactions: number
+  services: number
 }
 
 export type BusitoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   transactions?: boolean | BusitoCountOutputTypeCountTransactionsArgs
+  services?: boolean | BusitoCountOutputTypeCountServicesArgs
 }
 
 /**
@@ -1049,6 +1168,13 @@ export type BusitoCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
  */
 export type BusitoCountOutputTypeCountTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TransactionWhereInput
+}
+
+/**
+ * BusitoCountOutputType without action
+ */
+export type BusitoCountOutputTypeCountServicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceWhereInput
 }
 
 
@@ -1069,6 +1195,7 @@ export type BusitoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Busito$transactionsArgs<ExtArgs>
+  services?: boolean | Prisma.Busito$servicesArgs<ExtArgs>
   _count?: boolean | Prisma.BusitoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["busito"]>
 
@@ -1129,6 +1256,7 @@ export type BusitoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Busito$transactionsArgs<ExtArgs>
+  services?: boolean | Prisma.Busito$servicesArgs<ExtArgs>
   _count?: boolean | Prisma.BusitoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusitoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1146,6 +1274,7 @@ export type $BusitoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     user: Prisma.$UserPayload<ExtArgs>
     organization: Prisma.$OrganizationPayload<ExtArgs>
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
+    services: Prisma.$ServicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1558,6 +1687,7 @@ export interface Prisma__BusitoClient<T, Null = never, ExtArgs extends runtime.T
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transactions<T extends Prisma.Busito$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Busito$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  services<T extends Prisma.Busito$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Busito$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2017,6 +2147,30 @@ export type Busito$transactionsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.TransactionScalarFieldEnum | Prisma.TransactionScalarFieldEnum[]
+}
+
+/**
+ * Busito.services
+ */
+export type Busito$servicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Service
+   */
+  select?: Prisma.ServiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Service
+   */
+  omit?: Prisma.ServiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceInclude<ExtArgs> | null
+  where?: Prisma.ServiceWhereInput
+  orderBy?: Prisma.ServiceOrderByWithRelationInput | Prisma.ServiceOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceScalarFieldEnum | Prisma.ServiceScalarFieldEnum[]
 }
 
 /**

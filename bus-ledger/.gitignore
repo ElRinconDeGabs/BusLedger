@@ -45,3 +45,6 @@ next-env.d.ts
 # scripts y capturas locales
 /check-users.*
 /screenshot*
+
+# capturas y resultados de las pruebas
+/tests/evidencia/

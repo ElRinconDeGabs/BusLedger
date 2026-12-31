@@ -5,6 +5,7 @@ import { canBill, canReview } from "@/lib/roles";
 import { parseAmount, parseId } from "@/lib/server/validation";
 import { chargeBalance, cents } from "@/lib/server/billing";
 import { closedError } from "@/lib/server/period";
+import { chargeDay } from "@/lib/dates";
 import { cleanText, userName } from "@/lib/server/transactions";
 
 const KINDS = ["ESCUELA", "EMPRESA", "VIAJE"];
@@ -23,10 +24,11 @@ export async function GET(req: NextRequest) {
     where: { organizationId: ctx.organizationId },
     orderBy: [{ active: "desc" }, { name: "asc" }],
     include: {
+      busito: { select: { name: true, deletedAt: true } },
       passengers: { orderBy: [{ active: "desc" }, { name: "asc" }] },
       charges: {
         orderBy: [{ period: "desc" }, { id: "asc" }],
-        include: { passenger: { select: { name: true } }, payments: { where: { voidedAt: null }, select: { amount: true } } },
+        include: { passenger: { select: { name: true } }, payments: { where: { voidedAt: null }, select: { amount: true, date: true } } },
       },
     },
   });
@@ -36,7 +38,9 @@ export async function GET(req: NextRequest) {
       const paid = payments.reduce((sum, p) => sum + cents(p.amount), 0);
       return { ...c, amount: Number(c.amount), passengerName: passenger?.name ?? null, paid: paid / 100, balance: c.voidedAt ? 0 : (cents(c.amount) - paid) / 100 };
     });
-    return { ...s, amount: Number(s.amount), charges, balance: charges.reduce((sum, c) => sum + cents(c.balance), 0) / 100 };
+    const busitoName = s.busito && !s.busito.deletedAt ? s.busito.name : null;
+    const last = s.charges.flatMap((c) => c.payments.map((p) => ({ date: p.date, amount: Number(p.amount), period: c.period }))).sort((a, b) => b.date.getTime() - a.date.getTime())[0] ?? null;
+    return { ...s, lastPayment: last, busito: undefined, busitoName, busitoId: busitoName ? s.busitoId : null, amount: Number(s.amount), charges, balance: charges.reduce((sum, c) => sum + cents(c.balance), 0) / 100 };
   }));
 }
 
@@ -68,8 +72,10 @@ async function handle(body: Record<string, unknown>, ctx: TokenPayload) {
     const payer = body.payer === "PASAJERO" ? "PASAJERO" : "CLIENTE";
     // Si paga cada pasajero, el monto es siempre por persona
     const calc = payer === "PASAJERO" || body.calc === "POR_PASAJERO" ? "POR_PASAJERO" : "FIJO";
+    const busitoId = body.busitoId ? parseId(body.busitoId) ?? reject("Busito inválido") : null;
+    if (busitoId && !(await prisma.busito.findFirst({ where: { id: busitoId, organizationId: ctx.organizationId, deletedAt: null } }))) reject("Busito no encontrado");
     const data = {
-      name, kind, payer, calc,
+      name, kind, payer, calc, busitoId,
       frequency: body.frequency === "UNICA" ? "UNICA" : "MENSUAL",
       amount: parseAmount(body.amount) ?? reject("El monto debe ser mayor a cero"),
       active: body.active !== false,
@@ -91,6 +97,8 @@ async function handle(body: Record<string, unknown>, ctx: TokenPayload) {
     if (action === "voidCharge") {
       if (!canReview(ctx.role)) return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
       const reason = cleanText(body.reason) ?? reject("Escribe el motivo");
+      const closed = await closedError(ctx.organizationId, new Date(chargeDay(charge.period, charge.createdAt)));
+      if (closed) return closed;
       await prisma.$transaction(async (db) => {
         if (await db.transaction.count({ where: { chargeId, voidedAt: null } })) reject("Anula primero sus pagos");
         await db.charge.update({ where: { id: chargeId }, data: { voidedAt: new Date(), voidReason: reason } });
@@ -148,6 +156,9 @@ async function handle(body: Record<string, unknown>, ctx: TokenPayload) {
 
   const period = service.frequency === "UNICA" ? "UNICO"
     : /^\d{4}-(0[1-9]|1[0-2])$/.test(String(body.period)) ? String(body.period) : reject("Elige el mes");
+
+  const closed = await closedError(ctx.organizationId, new Date(chargeDay(period, new Date())));
+  if (closed) return closed;
 
   const count = service.passengers.length;
   if (service.calc === "POR_PASAJERO" && !count) reject("No hay pasajeros activos");

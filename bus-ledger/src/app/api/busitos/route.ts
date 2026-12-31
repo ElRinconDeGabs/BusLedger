@@ -19,10 +19,10 @@ export async function GET(req: NextRequest) {
     const busitos = await prisma.busito.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      include:
-        seesOrg(ctx.role)
-          ? { user: { select: { id: true, name: true } } }
-          : undefined,
+      include: {
+        services: { where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } },
+        ...(seesOrg(ctx.role) ? { user: { select: { id: true, name: true } } } : {}),
+      },
     });
     return NextResponse.json(busitos);
   } catch (error) {

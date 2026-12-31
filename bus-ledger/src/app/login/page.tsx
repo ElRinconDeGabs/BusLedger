@@ -1,5 +1,6 @@
 "use client";
 
+import { BusLedgerLogo } from "@/components/BusLedgerLogo";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { login } from "@/services/authService";
@@ -30,14 +31,12 @@ export default function LoginPage() {
       <div className="w-full max-w-[380px]">
         {/* Logo */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-brand text-sm font-bold text-white">
-            BL
-          </div>
-          <h1 className="text-2xl font-bold text-ink">Bienvenido</h1>
-          <p className="mt-1 text-sm text-muted">Inicia sesión en tu cuenta</p>
+          <h1 className="sr-only">BusLedger: iniciar sesión</h1>
+          <BusLedgerLogo height={40} className="mx-auto w-auto" />
+          <p className="mt-3 text-sm text-muted">Las cuentas de tu ruta, claras</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-sm shadow-ink/4">
+        <div className="rounded-[10px] border border-border bg-surface p-6">
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">

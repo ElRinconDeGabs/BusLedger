@@ -1,48 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand — indigo (financiero, confiable) */
-  --color-brand:     oklch(0.50 0.24 264);
-  --color-brand-50:  oklch(0.97 0.02 264);
-  --color-brand-100: oklch(0.93 0.06 264);
-  --color-brand-200: oklch(0.86 0.11 264);
-  --color-brand-600: oklch(0.46 0.22 264);
-  --color-brand-700: oklch(0.38 0.20 264);
+  /* Violeta profundo y gris perla (kit de marca BusLedger) */
+  --color-mark:      #6334C5;
+  --color-brand:     #502497;
+  --color-brand-50:  #EFE9FD;
+  --color-brand-100: #E2D8FA;
+  --color-brand-200: #C9B8F1;
+  --color-brand-600: #3E197F;
+  --color-brand-700: #3E197F;
 
-  /* Fondos */
-  --color-bg:        oklch(0.985 0.002 255);
-  --color-surface:   oklch(1 0 0);
-  --color-surface-2: oklch(0.975 0.002 255);
+  --color-bg:        #F4F4F8;
+  --color-surface:   #FFFFFF;
+  --color-surface-2: #F4F4F8;
+  --color-border:    #DFDFEA;
+  --color-border-2:  #868297;
+  --color-ink:       #242134;
+  --color-muted:     #605E70;
+  --color-faint:     #76738A;
 
-  /* Bordes */
-  --color-border:    oklch(0.91 0.004 255);
-  --color-border-2:  oklch(0.84 0.006 255);
+  --color-success:     #066648;
+  --color-success-50:  #E3F6EC;
+  --color-success-100: #E3F6EC;
+  --color-success-700: #066648;
+  --color-danger:      #B1263A;
+  --color-danger-50:   #FCEBEE;
+  --color-danger-100:  #FCEBEE;
+  --color-danger-700:  #8E1C2D;
+  --color-pending:     #535165;
+  --color-pending-50:  #EEEEF4;
+  --color-warning:     #8A5A00;
+  --color-warning-50:  #FBF1DC;
+  --color-warning-100: #F6E3B8;
+  --color-warning-700: #6E4700;
 
-  /* Texto */
-  --color-ink:       oklch(0.14 0.015 255);
-  --color-muted:     oklch(0.50 0.012 255);
-  --color-faint:     oklch(0.72 0.007 255);
+  --font-sans: var(--font-inter), Arial, sans-serif;
+  --font-mono: var(--font-dm-mono), monospace;
+}
 
-  /* Ingresos */
-  --color-success:     oklch(0.58 0.18 150);
-  --color-success-50:  oklch(0.97 0.03 150);
-  --color-success-100: oklch(0.92 0.07 150);
-  --color-success-700: oklch(0.40 0.16 150);
+h1, h2, h3 { letter-spacing: -0.01em; text-wrap: balance; }
+button, a, input, select, textarea, summary { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #7544DE; outline-offset: 2px; }
 
-  /* Gastos */
-  --color-danger:     oklch(0.55 0.20 25);
-  --color-danger-50:  oklch(0.97 0.03 25);
-  --color-danger-100: oklch(0.92 0.08 25);
-  --color-danger-700: oklch(0.38 0.18 25);
-
-  /* Warning */
-  --color-warning:     oklch(0.72 0.18 70);
-  --color-warning-50:  oklch(0.97 0.04 70);
-  --color-warning-100: oklch(0.93 0.09 70);
-  --color-warning-700: oklch(0.52 0.16 70);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* 16px en campos evita el zoom automático de iOS */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
 }
 
 body {

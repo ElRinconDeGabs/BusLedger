@@ -51,14 +51,19 @@ export function parseMoney(raw: string): number | null {
 
 export type ImportRow = { line: number; date: Date; type: TxType; category: string | null; description: string; busitoId: number | null; busito: string; amount: number; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
 
+export type Problem = { field: string; cause: string };
+// Fila rechazada, con el texto tal como venía en el archivo
+export type InvalidRow = { line: number; date: string; description: string; amount: string; problems: Problem[] };
+
 export function readRows(csv: string, busitos: { id: number; name: string }[], dayFirst: boolean) {
   const table = parseCsv(csv);
   const rows: ImportRow[] = [];
   const errors: string[] = [];
+  const invalid: InvalidRow[] = [];
   const header = (table[0] ?? []).map(norm);
   const at = Object.fromEntries(COLUMNS.map((c) => [c, header.indexOf(c)])) as Record<(typeof COLUMNS)[number], number>;
   const missing = COLUMNS.filter((c) => at[c] < 0);
-  if (missing.length) return { rows, errors: [`Faltan columnas: ${missing.join(", ")}. Usa la plantilla.`] };
+  if (missing.length) return { rows, invalid, errors: [`Faltan columnas: ${missing.join(", ")}. Usa la plantilla.`] };
 
   table.slice(1).forEach((cells, i) => {
     const line = i + 2;
@@ -69,37 +74,40 @@ export function readRows(csv: string, busitos: { id: number; name: string }[], d
     const extra = (c: string) => clean(cells[header.indexOf(c)]).slice(0, 100);
     if (cells.every((c) => !c.trim()) || get("descripcion").startsWith("EJEMPLO")) return;
 
-    const problems: string[] = [];
+    const problems: Problem[] = [];
+    const flaw = (field: string, cause: string) => problems.push({ field, cause });
     const date = parseDate(get("fecha"), dayFirst);
-    if (!date) problems.push("fecha inválida (usa AAAA-MM-DD)");
+    if (!date) flaw("fecha", "fecha inválida (usa AAAA-MM-DD)");
     const type = normalizeType(get("tipo"));
-    if (!type) problems.push("tipo debe ser INGRESO o GASTO");
+    if (!type) flaw("tipo", "tipo debe ser INGRESO o GASTO");
 
     let category: string | null = null;
     if (get("categoria") && type) {
       const wanted = norm(get("categoria"));
       category = CATS[type].find((c) => norm(c.value) === wanted || norm(c.label) === wanted)?.value ?? null;
-      if (!category) problems.push(`categoría "${get("categoria")}" no existe para ${type}`);
+      if (!category) flaw("categoria", `categoría "${get("categoria")}" no existe para ${type}`);
     }
 
     const description = get("descripcion");
-    if (description.length < 2 || description.length > 200) problems.push("descripción de 2 a 200 caracteres");
+    if (description.length < 2 || description.length > 200) flaw("descripcion", "descripción de 2 a 200 caracteres");
 
     // Busito vacío: gasto general o ingreso de la empresa
     const matches = busitos.filter((b) => norm(b.name) === norm(get("busito")));
-    if (get("busito") && matches.length !== 1) problems.push(matches.length ? `hay varios busitos llamados "${get("busito")}"` : `no existe el busito "${get("busito")}"`);
+    if (get("busito") && matches.length !== 1) flaw("busito", matches.length ? `hay varios busitos llamados "${get("busito")}"` : `no existe el busito "${get("busito")}"`);
 
     const amount = parseMoney(get("monto"));
-    if (amount === null) problems.push("monto inválido");
+    if (amount === null) flaw("monto", "monto inválido");
 
     const flag = norm(extra("deducible"));
-    if (!["", "si", "no"].includes(flag)) problems.push("deducible debe ser SI o NO");
+    if (!["", "si", "no"].includes(flag)) flaw("deducible", "deducible debe ser SI o NO");
 
-    if (problems.length) errors.push(`Fila ${line}: ${problems.join("; ")}`);
-    else rows.push({ line, date: date!, type: type!, category, description, busitoId: matches[0]?.id ?? null, busito: matches[0]?.name ?? "", amount: amount!, vendor: extra("proveedor") || null, invoiceNumber: extra("factura") || null, deductible: flag !== "no" });
+    if (problems.length) {
+      errors.push(`Fila ${line}: ${problems.map((p) => p.cause).join("; ")}`);
+      invalid.push({ line, date: get("fecha"), description, amount: get("monto"), problems });
+    } else rows.push({ line, date: date!, type: type!, category, description, busitoId: matches[0]?.id ?? null, busito: matches[0]?.name ?? "", amount: amount!, vendor: extra("proveedor") || null, invoiceNumber: extra("factura") || null, deductible: flag !== "no" });
   });
 
-  if (rows.length + errors.length > MAX_ROWS) return { rows: [], errors: [`Máximo ${MAX_ROWS} filas por archivo`] };
+  if (rows.length + errors.length > MAX_ROWS) return { rows: [], invalid: [], errors: [`Máximo ${MAX_ROWS} filas por archivo`] };
   if (!rows.length && !errors.length) errors.push("El archivo no tiene movimientos");
-  return { rows, errors };
+  return { rows, invalid, errors };
 }

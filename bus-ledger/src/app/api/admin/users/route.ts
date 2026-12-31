@@ -11,6 +11,7 @@ const USER_SELECT = {
   email: true,
   role: true,
   createdAt: true,
+  busitos: { where: { deletedAt: null }, select: { id: true, name: true } },
   _count: { select: { busitos: { where: { deletedAt: null } }, transactions: true } },
 } as const;
 

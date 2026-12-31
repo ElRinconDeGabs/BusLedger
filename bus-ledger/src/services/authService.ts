@@ -1,5 +1,3 @@
-import Cookies from "js-cookie";
-
 export type LoginInput = {
   email: string;
   password: string;
@@ -10,8 +8,6 @@ export type LoginResponse = {
   userId?: string;
   error?: string;
 };
-
-const TOKEN_COOKIE = "auth_token";
 
 export async function login(input: LoginInput): Promise<LoginResponse> {
   const res = await fetch("/api/auth/login", {

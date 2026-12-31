@@ -21,10 +21,15 @@ export async function POST(req: NextRequest) {
       where: { organizationId: ctx.organizationId, deletedAt: null },
       select: { id: true, name: true },
     });
-    const { rows, errors } = readRows(csv, busitos, dayFirst === true);
+    const { rows, invalid, errors } = readRows(csv, busitos, dayFirst === true);
 
     const closedThrough = await getClosedThrough(ctx.organizationId);
-    for (const r of rows) if (isClosed(r.date, closedThrough)) errors.push(`Fila ${r.line}: el periodo de esa fecha está cerrado`);
+    for (const r of rows) {
+      if (!isClosed(r.date, closedThrough)) continue;
+      const cause = "el periodo de esa fecha está cerrado";
+      errors.push(`Fila ${r.line}: ${cause}`);
+      invalid.push({ line: r.line, date: r.date.toISOString().slice(0, 10), description: r.description, amount: String(r.amount), problems: [{ field: "fecha", cause }] });
+    }
 
     // Avisa de filas que ya parecen estar registradas, para no importar dos veces
     const existing = rows.length
@@ -38,8 +43,8 @@ export async function POST(req: NextRequest) {
     const seen = new Set(existing.map(key));
     const preview = rows.map((r) => ({ ...r, date: r.date.toISOString(), duplicate: seen.has(key(r)) }));
 
-    if (confirm !== true) return NextResponse.json({ rows: preview, errors });
-    if (errors.length) return NextResponse.json({ error: "Corrige los errores antes de importar", errors }, { status: 400 });
+    if (confirm !== true) return NextResponse.json({ rows: preview, errors, invalid });
+    if (errors.length) return NextResponse.json({ error: "Corrige los errores antes de importar", errors, invalid }, { status: 400 });
 
     const { count } = await prisma.transaction.createMany({
       data: rows.map((r) => ({

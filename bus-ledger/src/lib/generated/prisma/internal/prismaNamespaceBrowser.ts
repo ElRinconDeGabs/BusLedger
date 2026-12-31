@@ -191,6 +191,7 @@ export const ServiceScalarFieldEnum = {
   frequency: 'frequency',
   amount: 'amount',
   active: 'active',
+  busitoId: 'busitoId',
   createdAt: 'createdAt'
 } as const
 

@@ -51,6 +51,8 @@ export async function GET(req: NextRequest) {
     const typeFilter = typeParam ? normalizeType(typeParam) : null;
     const busitoId = busitoParam ? parseId(busitoParam) : null;
     const reviewParam = url.searchParams.get("review");
+    // "none" filtra los movimientos sin categoría
+    const category = url.searchParams.get("category");
 
     const where = {
       ...orgFilter,
@@ -58,10 +60,12 @@ export async function GET(req: NextRequest) {
       ...(typeFilter ? { type: typeFilter } : {}),
       ...(busitoId ? { busitoId } : {}),
       ...(busitoParam === "none" ? { busitoId: null } : {}),
+      ...(category ? { category: category === "none" ? null : category } : {}),
       ...(reviewParam && ["PENDIENTE", "REVISADO", "OBSERVADO"].includes(reviewParam) ? { review: reviewParam, voidedAt: null } : {}),
       // Gastos vigentes que todavía no tienen factura
       ...(url.searchParams.get("sinFactura") ? { type: "GASTO" as const, voidedAt: null, attachments: { none: {} } } : {}),
-      ...(search ? { description: { contains: search, mode: "insensitive" as const } } : {}),
+      ...(url.searchParams.get("voided") ? { voidedAt: { not: null } } : {}),
+      ...(search ? { OR: [{ description: { contains: search, mode: "insensitive" as const } }, { vendor: { contains: search, mode: "insensitive" as const } }] } : {}),
     };
 
     const [transactions, total] = await Promise.all([

@@ -30,12 +30,14 @@ export type ServiceAvgAggregateOutputType = {
   id: number | null
   organizationId: number | null
   amount: runtime.Decimal | null
+  busitoId: number | null
 }
 
 export type ServiceSumAggregateOutputType = {
   id: number | null
   organizationId: number | null
   amount: runtime.Decimal | null
+  busitoId: number | null
 }
 
 export type ServiceMinAggregateOutputType = {
@@ -48,6 +50,7 @@ export type ServiceMinAggregateOutputType = {
   frequency: string | null
   amount: runtime.Decimal | null
   active: boolean | null
+  busitoId: number | null
   createdAt: Date | null
 }
 
@@ -61,6 +64,7 @@ export type ServiceMaxAggregateOutputType = {
   frequency: string | null
   amount: runtime.Decimal | null
   active: boolean | null
+  busitoId: number | null
   createdAt: Date | null
 }
 
@@ -74,6 +78,7 @@ export type ServiceCountAggregateOutputType = {
   frequency: number
   amount: number
   active: number
+  busitoId: number
   createdAt: number
   _all: number
 }
@@ -83,12 +88,14 @@ export type ServiceAvgAggregateInputType = {
   id?: true
   organizationId?: true
   amount?: true
+  busitoId?: true
 }
 
 export type ServiceSumAggregateInputType = {
   id?: true
   organizationId?: true
   amount?: true
+  busitoId?: true
 }
 
 export type ServiceMinAggregateInputType = {
@@ -101,6 +108,7 @@ export type ServiceMinAggregateInputType = {
   frequency?: true
   amount?: true
   active?: true
+  busitoId?: true
   createdAt?: true
 }
 
@@ -114,6 +122,7 @@ export type ServiceMaxAggregateInputType = {
   frequency?: true
   amount?: true
   active?: true
+  busitoId?: true
   createdAt?: true
 }
 
@@ -127,6 +136,7 @@ export type ServiceCountAggregateInputType = {
   frequency?: true
   amount?: true
   active?: true
+  busitoId?: true
   createdAt?: true
   _all?: true
 }
@@ -227,6 +237,7 @@ export type ServiceGroupByOutputType = {
   frequency: string
   amount: runtime.Decimal
   active: boolean
+  busitoId: number | null
   createdAt: Date
   _count: ServiceCountAggregateOutputType | null
   _avg: ServiceAvgAggregateOutputType | null
@@ -263,8 +274,10 @@ export type ServiceWhereInput = {
   frequency?: Prisma.StringFilter<"Service"> | string
   amount?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFilter<"Service"> | boolean
+  busitoId?: Prisma.IntNullableFilter<"Service"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  busito?: Prisma.XOR<Prisma.BusitoNullableScalarRelationFilter, Prisma.BusitoWhereInput> | null
   passengers?: Prisma.PassengerListRelationFilter
   charges?: Prisma.ChargeListRelationFilter
 }
@@ -279,8 +292,10 @@ export type ServiceOrderByWithRelationInput = {
   frequency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  busito?: Prisma.BusitoOrderByWithRelationInput
   passengers?: Prisma.PassengerOrderByRelationAggregateInput
   charges?: Prisma.ChargeOrderByRelationAggregateInput
 }
@@ -298,8 +313,10 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   frequency?: Prisma.StringFilter<"Service"> | string
   amount?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFilter<"Service"> | boolean
+  busitoId?: Prisma.IntNullableFilter<"Service"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  busito?: Prisma.XOR<Prisma.BusitoNullableScalarRelationFilter, Prisma.BusitoWhereInput> | null
   passengers?: Prisma.PassengerListRelationFilter
   charges?: Prisma.ChargeListRelationFilter
 }, "id">
@@ -314,6 +331,7 @@ export type ServiceOrderByWithAggregationInput = {
   frequency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ServiceCountOrderByAggregateInput
   _avg?: Prisma.ServiceAvgOrderByAggregateInput
@@ -335,6 +353,7 @@ export type ServiceScalarWhereWithAggregatesInput = {
   frequency?: Prisma.StringWithAggregatesFilter<"Service"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
+  busitoId?: Prisma.IntNullableWithAggregatesFilter<"Service"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
 }
 
@@ -348,6 +367,7 @@ export type ServiceCreateInput = {
   active?: boolean
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutServicesInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutServicesInput
   passengers?: Prisma.PassengerCreateNestedManyWithoutServiceInput
   charges?: Prisma.ChargeCreateNestedManyWithoutServiceInput
 }
@@ -362,6 +382,7 @@ export type ServiceUncheckedCreateInput = {
   frequency: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
+  busitoId?: number | null
   createdAt?: Date | string
   passengers?: Prisma.PassengerUncheckedCreateNestedManyWithoutServiceInput
   charges?: Prisma.ChargeUncheckedCreateNestedManyWithoutServiceInput
@@ -377,6 +398,7 @@ export type ServiceUpdateInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutServicesNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutServicesNestedInput
   passengers?: Prisma.PassengerUpdateManyWithoutServiceNestedInput
   charges?: Prisma.ChargeUpdateManyWithoutServiceNestedInput
 }
@@ -391,6 +413,7 @@ export type ServiceUncheckedUpdateInput = {
   frequency?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   passengers?: Prisma.PassengerUncheckedUpdateManyWithoutServiceNestedInput
   charges?: Prisma.ChargeUncheckedUpdateManyWithoutServiceNestedInput
@@ -406,6 +429,7 @@ export type ServiceCreateManyInput = {
   frequency: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
+  busitoId?: number | null
   createdAt?: Date | string
 }
 
@@ -430,6 +454,7 @@ export type ServiceUncheckedUpdateManyInput = {
   frequency?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -453,6 +478,7 @@ export type ServiceCountOrderByAggregateInput = {
   frequency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -460,6 +486,7 @@ export type ServiceAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrder
 }
 
 export type ServiceMaxOrderByAggregateInput = {
@@ -472,6 +499,7 @@ export type ServiceMaxOrderByAggregateInput = {
   frequency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -485,6 +513,7 @@ export type ServiceMinOrderByAggregateInput = {
   frequency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -492,6 +521,7 @@ export type ServiceSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  busitoId?: Prisma.SortOrder
 }
 
 export type ServiceScalarRelationFilter = {
@@ -541,6 +571,48 @@ export type ServiceUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
 }
 
+export type ServiceCreateNestedManyWithoutBusitoInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutBusitoInput, Prisma.ServiceUncheckedCreateWithoutBusitoInput> | Prisma.ServiceCreateWithoutBusitoInput[] | Prisma.ServiceUncheckedCreateWithoutBusitoInput[]
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutBusitoInput | Prisma.ServiceCreateOrConnectWithoutBusitoInput[]
+  createMany?: Prisma.ServiceCreateManyBusitoInputEnvelope
+  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+}
+
+export type ServiceUncheckedCreateNestedManyWithoutBusitoInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutBusitoInput, Prisma.ServiceUncheckedCreateWithoutBusitoInput> | Prisma.ServiceCreateWithoutBusitoInput[] | Prisma.ServiceUncheckedCreateWithoutBusitoInput[]
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutBusitoInput | Prisma.ServiceCreateOrConnectWithoutBusitoInput[]
+  createMany?: Prisma.ServiceCreateManyBusitoInputEnvelope
+  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+}
+
+export type ServiceUpdateManyWithoutBusitoNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutBusitoInput, Prisma.ServiceUncheckedCreateWithoutBusitoInput> | Prisma.ServiceCreateWithoutBusitoInput[] | Prisma.ServiceUncheckedCreateWithoutBusitoInput[]
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutBusitoInput | Prisma.ServiceCreateOrConnectWithoutBusitoInput[]
+  upsert?: Prisma.ServiceUpsertWithWhereUniqueWithoutBusitoInput | Prisma.ServiceUpsertWithWhereUniqueWithoutBusitoInput[]
+  createMany?: Prisma.ServiceCreateManyBusitoInputEnvelope
+  set?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  disconnect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  delete?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  update?: Prisma.ServiceUpdateWithWhereUniqueWithoutBusitoInput | Prisma.ServiceUpdateWithWhereUniqueWithoutBusitoInput[]
+  updateMany?: Prisma.ServiceUpdateManyWithWhereWithoutBusitoInput | Prisma.ServiceUpdateManyWithWhereWithoutBusitoInput[]
+  deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
+}
+
+export type ServiceUncheckedUpdateManyWithoutBusitoNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutBusitoInput, Prisma.ServiceUncheckedCreateWithoutBusitoInput> | Prisma.ServiceCreateWithoutBusitoInput[] | Prisma.ServiceUncheckedCreateWithoutBusitoInput[]
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutBusitoInput | Prisma.ServiceCreateOrConnectWithoutBusitoInput[]
+  upsert?: Prisma.ServiceUpsertWithWhereUniqueWithoutBusitoInput | Prisma.ServiceUpsertWithWhereUniqueWithoutBusitoInput[]
+  createMany?: Prisma.ServiceCreateManyBusitoInputEnvelope
+  set?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  disconnect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  delete?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  connect?: Prisma.ServiceWhereUniqueInput | Prisma.ServiceWhereUniqueInput[]
+  update?: Prisma.ServiceUpdateWithWhereUniqueWithoutBusitoInput | Prisma.ServiceUpdateWithWhereUniqueWithoutBusitoInput[]
+  updateMany?: Prisma.ServiceUpdateManyWithWhereWithoutBusitoInput | Prisma.ServiceUpdateManyWithWhereWithoutBusitoInput[]
+  deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
+}
+
 export type ServiceCreateNestedOneWithoutPassengersInput = {
   create?: Prisma.XOR<Prisma.ServiceCreateWithoutPassengersInput, Prisma.ServiceUncheckedCreateWithoutPassengersInput>
   connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutPassengersInput
@@ -578,6 +650,7 @@ export type ServiceCreateWithoutOrganizationInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
   createdAt?: Date | string
+  busito?: Prisma.BusitoCreateNestedOneWithoutServicesInput
   passengers?: Prisma.PassengerCreateNestedManyWithoutServiceInput
   charges?: Prisma.ChargeCreateNestedManyWithoutServiceInput
 }
@@ -591,6 +664,7 @@ export type ServiceUncheckedCreateWithoutOrganizationInput = {
   frequency: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
+  busitoId?: number | null
   createdAt?: Date | string
   passengers?: Prisma.PassengerUncheckedCreateNestedManyWithoutServiceInput
   charges?: Prisma.ChargeUncheckedCreateNestedManyWithoutServiceInput
@@ -635,7 +709,63 @@ export type ServiceScalarWhereInput = {
   frequency?: Prisma.StringFilter<"Service"> | string
   amount?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFilter<"Service"> | boolean
+  busitoId?: Prisma.IntNullableFilter<"Service"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
+}
+
+export type ServiceCreateWithoutBusitoInput = {
+  name: string
+  kind: string
+  payer: string
+  calc: string
+  frequency: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  active?: boolean
+  createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutServicesInput
+  passengers?: Prisma.PassengerCreateNestedManyWithoutServiceInput
+  charges?: Prisma.ChargeCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutBusitoInput = {
+  id?: number
+  organizationId: number
+  name: string
+  kind: string
+  payer: string
+  calc: string
+  frequency: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  active?: boolean
+  createdAt?: Date | string
+  passengers?: Prisma.PassengerUncheckedCreateNestedManyWithoutServiceInput
+  charges?: Prisma.ChargeUncheckedCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutBusitoInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutBusitoInput, Prisma.ServiceUncheckedCreateWithoutBusitoInput>
+}
+
+export type ServiceCreateManyBusitoInputEnvelope = {
+  data: Prisma.ServiceCreateManyBusitoInput | Prisma.ServiceCreateManyBusitoInput[]
+  skipDuplicates?: boolean
+}
+
+export type ServiceUpsertWithWhereUniqueWithoutBusitoInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutBusitoInput, Prisma.ServiceUncheckedUpdateWithoutBusitoInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutBusitoInput, Prisma.ServiceUncheckedCreateWithoutBusitoInput>
+}
+
+export type ServiceUpdateWithWhereUniqueWithoutBusitoInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutBusitoInput, Prisma.ServiceUncheckedUpdateWithoutBusitoInput>
+}
+
+export type ServiceUpdateManyWithWhereWithoutBusitoInput = {
+  where: Prisma.ServiceScalarWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateManyMutationInput, Prisma.ServiceUncheckedUpdateManyWithoutBusitoInput>
 }
 
 export type ServiceCreateWithoutPassengersInput = {
@@ -648,6 +778,7 @@ export type ServiceCreateWithoutPassengersInput = {
   active?: boolean
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutServicesInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutServicesInput
   charges?: Prisma.ChargeCreateNestedManyWithoutServiceInput
 }
 
@@ -661,6 +792,7 @@ export type ServiceUncheckedCreateWithoutPassengersInput = {
   frequency: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
+  busitoId?: number | null
   createdAt?: Date | string
   charges?: Prisma.ChargeUncheckedCreateNestedManyWithoutServiceInput
 }
@@ -691,6 +823,7 @@ export type ServiceUpdateWithoutPassengersInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutServicesNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutServicesNestedInput
   charges?: Prisma.ChargeUpdateManyWithoutServiceNestedInput
 }
 
@@ -704,6 +837,7 @@ export type ServiceUncheckedUpdateWithoutPassengersInput = {
   frequency?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   charges?: Prisma.ChargeUncheckedUpdateManyWithoutServiceNestedInput
 }
@@ -718,6 +852,7 @@ export type ServiceCreateWithoutChargesInput = {
   active?: boolean
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutServicesInput
+  busito?: Prisma.BusitoCreateNestedOneWithoutServicesInput
   passengers?: Prisma.PassengerCreateNestedManyWithoutServiceInput
 }
 
@@ -731,6 +866,7 @@ export type ServiceUncheckedCreateWithoutChargesInput = {
   frequency: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
+  busitoId?: number | null
   createdAt?: Date | string
   passengers?: Prisma.PassengerUncheckedCreateNestedManyWithoutServiceInput
 }
@@ -761,6 +897,7 @@ export type ServiceUpdateWithoutChargesInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutServicesNestedInput
+  busito?: Prisma.BusitoUpdateOneWithoutServicesNestedInput
   passengers?: Prisma.PassengerUpdateManyWithoutServiceNestedInput
 }
 
@@ -774,6 +911,7 @@ export type ServiceUncheckedUpdateWithoutChargesInput = {
   frequency?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   passengers?: Prisma.PassengerUncheckedUpdateManyWithoutServiceNestedInput
 }
@@ -787,6 +925,7 @@ export type ServiceCreateManyOrganizationInput = {
   frequency: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: boolean
+  busitoId?: number | null
   createdAt?: Date | string
 }
 
@@ -799,6 +938,7 @@ export type ServiceUpdateWithoutOrganizationInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  busito?: Prisma.BusitoUpdateOneWithoutServicesNestedInput
   passengers?: Prisma.PassengerUpdateManyWithoutServiceNestedInput
   charges?: Prisma.ChargeUpdateManyWithoutServiceNestedInput
 }
@@ -812,6 +952,7 @@ export type ServiceUncheckedUpdateWithoutOrganizationInput = {
   frequency?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   passengers?: Prisma.PassengerUncheckedUpdateManyWithoutServiceNestedInput
   charges?: Prisma.ChargeUncheckedUpdateManyWithoutServiceNestedInput
@@ -819,6 +960,62 @@ export type ServiceUncheckedUpdateWithoutOrganizationInput = {
 
 export type ServiceUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  payer?: Prisma.StringFieldUpdateOperationsInput | string
+  calc?: Prisma.StringFieldUpdateOperationsInput | string
+  frequency?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  busitoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ServiceCreateManyBusitoInput = {
+  id?: number
+  organizationId: number
+  name: string
+  kind: string
+  payer: string
+  calc: string
+  frequency: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  active?: boolean
+  createdAt?: Date | string
+}
+
+export type ServiceUpdateWithoutBusitoInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  payer?: Prisma.StringFieldUpdateOperationsInput | string
+  calc?: Prisma.StringFieldUpdateOperationsInput | string
+  frequency?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutServicesNestedInput
+  passengers?: Prisma.PassengerUpdateManyWithoutServiceNestedInput
+  charges?: Prisma.ChargeUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutBusitoInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  payer?: Prisma.StringFieldUpdateOperationsInput | string
+  calc?: Prisma.StringFieldUpdateOperationsInput | string
+  frequency?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  passengers?: Prisma.PassengerUncheckedUpdateManyWithoutServiceNestedInput
+  charges?: Prisma.ChargeUncheckedUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateManyWithoutBusitoInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  organizationId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   payer?: Prisma.StringFieldUpdateOperationsInput | string
@@ -879,8 +1076,10 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   frequency?: boolean
   amount?: boolean
   active?: boolean
+  busitoId?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Service$busitoArgs<ExtArgs>
   passengers?: boolean | Prisma.Service$passengersArgs<ExtArgs>
   charges?: boolean | Prisma.Service$chargesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
@@ -896,8 +1095,10 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   frequency?: boolean
   amount?: boolean
   active?: boolean
+  busitoId?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Service$busitoArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
 
 export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -910,8 +1111,10 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   frequency?: boolean
   amount?: boolean
   active?: boolean
+  busitoId?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Service$busitoArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
 
 export type ServiceSelectScalar = {
@@ -924,27 +1127,32 @@ export type ServiceSelectScalar = {
   frequency?: boolean
   amount?: boolean
   active?: boolean
+  busitoId?: boolean
   createdAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "kind" | "payer" | "calc" | "frequency" | "amount" | "active" | "createdAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "kind" | "payer" | "calc" | "frequency" | "amount" | "active" | "busitoId" | "createdAt", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Service$busitoArgs<ExtArgs>
   passengers?: boolean | Prisma.Service$passengersArgs<ExtArgs>
   charges?: boolean | Prisma.Service$chargesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Service$busitoArgs<ExtArgs>
 }
 export type ServiceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  busito?: boolean | Prisma.Service$busitoArgs<ExtArgs>
 }
 
 export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Service"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    busito: Prisma.$BusitoPayload<ExtArgs> | null
     passengers: Prisma.$PassengerPayload<ExtArgs>[]
     charges: Prisma.$ChargePayload<ExtArgs>[]
   }
@@ -958,6 +1166,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     frequency: string
     amount: runtime.Decimal
     active: boolean
+    busitoId: number | null
     createdAt: Date
   }, ExtArgs["result"]["service"]>
   composites: {}
@@ -1354,6 +1563,7 @@ readonly fields: ServiceFieldRefs;
 export interface Prisma__ServiceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  busito<T extends Prisma.Service$busitoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$busitoArgs<ExtArgs>>): Prisma.Prisma__BusitoClient<runtime.Types.Result.GetResult<Prisma.$BusitoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   passengers<T extends Prisma.Service$passengersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$passengersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PassengerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   charges<T extends Prisma.Service$chargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$chargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1394,6 +1604,7 @@ export interface ServiceFieldRefs {
   readonly frequency: Prisma.FieldRef<"Service", 'String'>
   readonly amount: Prisma.FieldRef<"Service", 'Decimal'>
   readonly active: Prisma.FieldRef<"Service", 'Boolean'>
+  readonly busitoId: Prisma.FieldRef<"Service", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Service", 'DateTime'>
 }
     
@@ -1788,6 +1999,25 @@ export type ServiceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Services to delete.
    */
   limit?: number
+}
+
+/**
+ * Service.busito
+ */
+export type Service$busitoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Busito
+   */
+  select?: Prisma.BusitoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Busito
+   */
+  omit?: Prisma.BusitoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusitoInclude<ExtArgs> | null
+  where?: Prisma.BusitoWhereInput
 }
 
 /**

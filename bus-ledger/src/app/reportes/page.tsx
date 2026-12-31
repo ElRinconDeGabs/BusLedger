@@ -1,232 +1,235 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
+import Icon from "@/components/icon";
+import { Empty, ErrorState, Loading, Note } from "@/components/state";
+import type { Tx } from "@/components/tx";
 import { formatMoney } from "@/lib/display-settings";
 import { useDisplaySettings } from "@/lib/use-display-settings";
-import { ui } from "@/lib/ui";
+import { useResource } from "@/lib/use-resource";
+import { formatDay, formatMonth, today } from "@/lib/dates";
+import { canBill, seesOrg, type Role } from "@/lib/roles";
+import { summarize } from "@/lib/report";
 import { downloadCsv } from "@/lib/csv";
 import { CATS } from "@/lib/categories";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, LineChart, Line } from "recharts";
+import { ui } from "@/lib/ui";
 
-type Summary = { totals: { ingresos: number; egresos: number; balance: number }; monthly: { month: string; ingresos: number; egresos: number }[] };
-type Transaction = { id: number; amount: number; description: string; category?: string; date: string; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string }; createdBy: string; voidedAt: string | null; vendor: string | null; invoiceNumber: string | null; deductible: boolean };
-type BusitoStat = { id: number; name: string; ingresos: number; egresos: number; balance: number; count: number };
+const PERIODS = [["1", "Este mes"], ["3", "Últimos 3 meses"], ["6", "Últimos 6 meses"], ["12", "Últimos 12 meses"], ["all", "Todo el historial"], ["custom", "Fechas a elegir"]] as const;
 
-const PERIODS = [{ label: "3 meses", v: 3 }, { label: "6 meses", v: 6 }, { label: "12 meses", v: 12 }, { label: "Todo", v: 0 }];
-const tooltipStyle = { borderRadius: "8px", border: "1px solid oklch(0.91 0.004 255)", fontSize: "12px", boxShadow: "0 4px 12px oklch(0.14 0.015 255 / 0.08)" };
+// Primer día del mes que abre un periodo de N meses naturales
+const startOf = (months: number) => {
+  const [y, m] = today().split("-").map(Number);
+  return new Date(Date.UTC(y, m - months, 1)).toISOString().slice(0, 10);
+};
+const label = (type: "INGRESO" | "GASTO", value: string | null) => CATS[type].find((c) => c.value === value)?.label ?? "Sin categoría";
 
 export default function ReportesPage() {
   const settings = useDisplaySettings();
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [txs, setTxs]         = useState<Transaction[]>([]);
-  const [period, setPeriod]   = useState(12);
-  const [mounted, setMounted] = useState(false);
-  const [from, setFrom]       = useState("");
-  const [to, setTo]           = useState("");
+  const money = (n: number) => formatMoney(n, settings);
+  const [period, setPeriod] = useState<string>("12");
+  const [custom, setCustom] = useState({ from: "", to: "" });
+  const [scope, setScope] = useState("");
+  const [charts, setCharts] = useState(false);
 
-  useEffect(() => { setMounted(true); }, []);
-  useEffect(() => {
-    void Promise.all([
-      fetch("/api/dashboard/summary").then((r) => r.json()).then(setSummary).catch(() => null),
-      fetch("/api/transactions").then((r) => r.json()).then(setTxs).catch(() => null),
-    ]);
-  }, []);
+  const from = period === "custom" ? custom.from : period === "all" ? "" : startOf(Number(period));
+  const to = period === "custom" ? custom.to : "";
+  const invalid = !!from && !!to && from > to;
 
-  const fmt = (n: number) => formatMoney(n, settings);
+  const me = useResource<{ role: Role }>("/api/me");
+  const role = me.data?.role;
+  const query = new URLSearchParams({ ...(from && { from }), ...(to && { to }), ...(scope && { busitoId: scope }) });
+  const txs = useResource<Tx[]>(invalid ? null : `/api/transactions?${query}`);
+  const busitos = useResource<{ id: number; name: string }[]>("/api/busitos");
+  const history = useResource<{ totals: { balance: number } }>("/api/dashboard/summary");
+  const services = useResource<{ balance: number }[]>(role && canBill(role) ? "/api/services/billing" : null);
 
-  // Movimientos vigentes dentro del rango elegido; alimentan el desglose y la exportación
-  const inRange = useMemo(() => txs.filter((t) => {
-    const day = t.date.slice(0, 10);
-    return !t.voidedAt && (!from || day >= from) && (!to || day <= to);
-  }), [txs, from, to]);
+  const list = (txs.data ?? []).filter((t) => !t.voidedAt);
+  const data = summarize(list);
+  const receivable = services.data ? services.data.reduce((s, x) => s + Math.round(x.balance * 100), 0) / 100 : null;
+  const expenses = data.categories.filter((c) => c.type === "GASTO");
+  const incomes = data.categories.filter((c) => c.type === "INGRESO");
+  const rows = data.months.map((m) => ({ ...m, label: formatMonth(m.month) }));
+  const scopeName = scope === "" ? (role && !seesOrg(role) ? "Tus movimientos" : "Empresa y todos los busitos")
+    : scope === "none" ? "Solo cuenta de la empresa" : busitos.data?.find((b) => String(b.id) === scope)?.name ?? "Busito";
+  const rangeName = `${from ? formatDay(from) : "Desde el inicio"} – ${to ? formatDay(to) : "en adelante"}`;
+  const unitLink = (id: number | null) => `/transacciones?${new URLSearchParams({ busitoId: id === null ? "none" : String(id), ...(from && { from }), ...(to && { to }) })}`;
+  const categoryLink = (type: string, category: string | null) => `/transacciones?${new URLSearchParams({ ...Object.fromEntries(query), type, category: category ?? "none" })}`;
 
-  const byCategory = useMemo(() => {
-    const map = new Map<string, { type: "INGRESO" | "GASTO"; name: string; cents: number }>();
-    for (const t of inRange) {
-      const name = CATS[t.type].find((c) => c.value === t.category)?.label ?? "Sin categoría";
-      const key = `${t.type}|${name}`;
-      const row = map.get(key) ?? { type: t.type, name, cents: 0 };
-      row.cents += Math.round(t.amount * 100);
-      map.set(key, row);
-    }
-    return Array.from(map.values()).sort((a, b) => a.type.localeCompare(b.type) || b.cents - a.cents);
-  }, [inRange]);
+  const exportCsv = () => downloadCsv(`movimientos_${from || "inicio"}_${to || today()}.csv`, [
+    ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto", "Registrado por", "Proveedor", "Factura", "Deducible"],
+    ...list.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2), t.createdBy, t.vendor ?? "", t.invoiceNumber ?? "", t.deductible ? "SI" : "NO"]),
+  ]);
 
-  const monthly = useMemo(() => {
-    if (!summary) return [];
-    const all = summary.monthly.map((m) => {
-      const [y, mo] = m.month.split("-");
-      return { ...m, label: new Date(Number(y), Number(mo) - 1, 1).toLocaleDateString("es-PA", { month: "short", year: "2-digit" }) };
-    });
-    return period === 0 ? all : all.slice(-period);
-  }, [summary, period]);
-
-  const totals = useMemo(() => monthly.reduce((a, m) => ({ i: a.i + m.ingresos, g: a.g + m.egresos }), { i: 0, g: 0 }), [monthly]);
-  const balance = totals.i - totals.g;
-
-  const busitoStats = useMemo((): BusitoStat[] => {
-    const map = new Map<number, BusitoStat>();
-    for (const tx of inRange) {
-      const { id, name } = tx.busito ?? { id: 0, name: "Empresa (sin busito)" };
-      if (!map.has(id)) map.set(id, { id, name, ingresos: 0, egresos: 0, balance: 0, count: 0 });
-      const s = map.get(id)!;
-      if (tx.type === "INGRESO") s.ingresos += tx.amount; else s.egresos += tx.amount;
-      s.balance = s.ingresos - s.egresos;
-      s.count++;
-    }
-    return Array.from(map.values()).sort((a, b) => b.ingresos - a.ingresos);
-  }, [inRange]);
-
-  const balanceLine = useMemo(() => {
-    let running = 0;
-    return monthly.map((m) => { running += m.ingresos - m.egresos; return { ...m, acumulado: running }; });
-  }, [monthly]);
+  const bars = (items: typeof data.categories) => {
+    const top = items[0]?.total ?? 1;
+    return (
+      <ul>
+        {items.map((c) => (
+          <li key={`${c.type}${c.category}`}>
+            <Link href={categoryLink(c.type, c.category)} className="block min-h-11 rounded-lg py-2 hover:bg-surface-2">
+              <span className="flex justify-between gap-3 text-sm"><span>{label(c.type, c.category)}</span><b className="tabular-nums">{money(c.total)}</b></span>
+              <span className="mt-1 block h-1.5 rounded-full bg-surface-2" aria-hidden="true"><span className="block h-full rounded-full bg-mark" style={{ width: `${(c.total / top) * 100}%` }} /></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+  const axis = { tick: { fontSize: 11, fill: "#605E70" }, axisLine: false, tickLine: false } as const;
+  const compact = (v: number) => new Intl.NumberFormat(settings.locale, { notation: "compact", maximumFractionDigits: 1 }).format(v);
+  const th = "px-1 sm:px-2 py-2 text-right font-normal first:pl-0 first:text-left last:pr-0";
+  const td = "whitespace-nowrap px-1 sm:px-2 py-3 text-right tabular-nums first:pl-0 first:text-left last:pr-0";
 
   return (
-    <DashboardShell title="Reportes" currentPath="/reportes">
-      {/* Period selector */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-muted">Período:</span>
-        {PERIODS.map((p) => (
-          <button key={p.v} onClick={() => setPeriod(p.v)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${period === p.v ? "bg-brand text-white" : "border border-border text-muted hover:border-border-2 hover:text-ink"}`}>
-            {p.label}
-          </button>
-        ))}
-        <button
-          onClick={() => downloadCsv("transacciones.csv", [
-            ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto", "Registrado por", "Proveedor", "Factura", "Deducible"],
-            ...inRange.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2), t.createdBy, t.vendor ?? "", t.invoiceNumber ?? "", t.deductible ? "SI" : "NO"]),
-          ])}
-          disabled={inRange.length === 0}
-          className={`${ui.btn.secondary} ml-auto`}
-        >
-          Exportar CSV
-        </button>
+    <DashboardShell title="Reportes" currentPath="/reportes" actions={
+      <button type="button" onClick={exportCsv} disabled={txs.loading || list.length === 0} className={ui.btn.secondary}><Icon name="download" />Exportar CSV</button>
+    }>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[200px] flex-1 text-sm font-bold sm:flex-none">Periodo
+          <select value={period} onChange={(e) => { setPeriod(e.target.value); if (e.target.value === "custom") setCustom({ from: from || startOf(1), to: to || today() }); }} className={ui.select}>
+            {PERIODS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          </select>
+        </label>
+        {period === "custom" && (
+          <>
+            <label className="min-w-[150px] flex-1 text-sm font-bold sm:flex-none">Desde<input type="date" value={custom.from} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className={ui.input} /></label>
+            <label className="min-w-[150px] flex-1 text-sm font-bold sm:flex-none">Hasta<input type="date" value={custom.to} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className={ui.input} /></label>
+          </>
+        )}
+        {role && seesOrg(role) && (
+          <label className="min-w-[200px] flex-1 text-sm font-bold sm:ml-auto sm:flex-none">Alcance
+            <select value={scope} onChange={(e) => setScope(e.target.value)} className={ui.select}>
+              <option value="">Todos los busitos</option>
+              <option value="none">Solo empresa</option>
+              {busitos.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          </label>
+        )}
       </div>
+      <p className="text-sm text-muted" aria-live="polite">Viendo <b className="text-ink">{rangeName}</b> · <b className="text-ink">{scopeName}</b></p>
 
-      {/* Date range */}
-      <div className={`${ui.card} p-5`}>
-        <h2 className="text-sm font-semibold text-ink">Resumen por categoría</h2>
-        <p className="text-xs text-muted">El rango de fechas aplica a este resumen, al rendimiento por busito y a la exportación.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="text-xs text-muted">Desde<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={ui.input} /></label>
-          <label className="text-xs text-muted">Hasta<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={ui.input} /></label>
-        </div>
-        <p className="mt-3 text-sm text-muted">
-          Gastos deducibles del rango: <span className="font-semibold text-ink">{fmt(inRange.filter((t) => t.type === "GASTO" && t.deductible).reduce((s, t) => s + Math.round(t.amount * 100), 0) / 100)}</span>
-        </p>
-        <ul className="mt-3 divide-y divide-border text-sm">
-          {byCategory.map((c) => (
-            <li key={`${c.type}${c.name}`} className="flex justify-between py-2">
-              <span className="text-muted">{c.type === "INGRESO" ? "Ingreso" : "Gasto"} · {c.name}</span>
-              <span className={`font-semibold tabular-nums ${c.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>{fmt(c.cents / 100)}</span>
-            </li>
-          ))}
-          {byCategory.length === 0 && <li className="py-4 text-center text-muted">Sin movimientos en el rango.</li>}
-        </ul>
-      </div>
+      {invalid ? <Empty title="La fecha «Desde» es posterior a «Hasta»"><p>Corrige el rango para ver el reporte.</p></Empty>
+        : txs.failed ? <ErrorState onRetry={txs.reload} />
+        : txs.loading || !role ? <Loading label="Preparando el reporte…" />
+        : data.count === 0 ? <Empty title="Sin movimientos en este periodo"><p>Cambia las fechas o el alcance.</p></Empty>
+        : (
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-4">
+              <section className={`${ui.card} p-4 lg:p-5`}>
+                <h2 className="text-base font-bold">Estado de cuenta</h2>
+                <p className="mt-2 text-xs text-muted">Balance del periodo</p>
+                <p className={`text-3xl font-bold tabular-nums ${data.balance < 0 ? "text-danger" : ""}`}>{money(data.balance)}</p>
+                <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-1 text-sm">
+                  <div className="flex gap-2"><dt className="text-muted">Ingresos</dt><dd className="font-bold tabular-nums text-success">{money(data.ingresos)}</dd></div>
+                  <div className="flex gap-2"><dt className="text-muted">Gastos</dt><dd className="font-bold tabular-nums">{money(data.gastos)}</dd></div>
+                </dl>
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full text-xs sm:text-sm">
+                    <caption className="sr-only">Estado de cuenta por mes</caption>
+                    <thead className="border-b border-border text-xs text-muted">
+                      <tr><th scope="col" className={th}>Mes</th><th scope="col" className={th}>Ingresos</th><th scope="col" className={th}>Gastos</th><th scope="col" className={th}>Balance</th><th scope="col" className={`${th} ${charts ? "" : "hidden lg:table-cell"}`}>Acumulado</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {rows.map((m) => (
+                        <tr key={m.month}>
+                          <th scope="row" className={`${td} font-bold`}>{m.label}</th>
+                          <td className={td}>{money(m.ingresos)}</td>
+                          <td className={td}>{money(m.gastos)}</td>
+                          <td className={`${td} font-bold`}>{money(m.balance)}</td>
+                          <td className={`${td} ${charts ? "" : "hidden lg:table-cell"}`}>{money(m.acumulado)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-1 text-xs text-muted">El acumulado empieza en cero al inicio del periodo elegido.</p>
+                <button type="button" aria-expanded={charts} onClick={() => setCharts((v) => !v)} className="mt-1 min-h-11 text-sm font-bold text-brand lg:hidden">{charts ? "Ocultar acumulado y gráficas" : "Ver acumulado y gráficas"}</button>
+                <div className={`${charts ? "" : "hidden lg:block"} mt-4 space-y-4`} aria-hidden="true">
+                  <p className="text-xs text-muted"><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-mark" />Ingresos <span className="ml-3 mr-1 inline-block h-2 w-2 rounded-sm bg-[#8C899F]" />Gastos</p>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={rows} barGap={4} accessibilityLayer={false}>
+                        <CartesianGrid vertical={false} stroke="#DFDFEA" />
+                        <XAxis dataKey="label" {...axis} />
+                        <YAxis width={44} tickFormatter={compact} {...axis} />
+                        <Tooltip formatter={(v) => money(Number(v))} />
+                        <Bar dataKey="ingresos" name="Ingresos" fill="#6334C5" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                        <Bar dataKey="gastos" name="Gastos" fill="#8C899F" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  {rows.length > 1 && (
+                    <>
+                      <p className="text-xs text-muted">Balance acumulado del periodo</p>
+                      <div className="h-44">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={rows} accessibilityLayer={false}>
+                            <CartesianGrid vertical={false} stroke="#DFDFEA" />
+                            <XAxis dataKey="label" {...axis} />
+                            <YAxis width={44} tickFormatter={compact} {...axis} />
+                            <Tooltip formatter={(v) => money(Number(v))} />
+                            <Line dataKey="acumulado" name="Acumulado" stroke="#502497" strokeWidth={2.5} isAnimationActive={false} />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </section>
 
-      {/* Summary stats */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-success-100 bg-success-50 p-4">
-          <p className="text-xs text-success-700">Ingresos del período</p>
-          <p className="mt-1.5 text-2xl font-bold tabular-nums text-success-700">{fmt(totals.i)}</p>
-          {summary && period > 0 && <p className="mt-1 text-xs text-success-700 opacity-60">Total: {fmt(summary.totals.ingresos)}</p>}
-        </div>
-        <div className="rounded-lg border border-danger-100 bg-danger-50 p-4">
-          <p className="text-xs text-danger">Egresos del período</p>
-          <p className="mt-1.5 text-2xl font-bold tabular-nums text-danger">{fmt(totals.g)}</p>
-          {summary && period > 0 && <p className="mt-1 text-xs text-danger opacity-60">Total: {fmt(summary.totals.egresos)}</p>}
-        </div>
-        <div className={`rounded-lg p-4 ${balance >= 0 ? "border border-brand-200 bg-brand-50" : "border border-danger-100 bg-danger-50"}`}>
-          <p className={`text-xs ${balance >= 0 ? "text-brand-700" : "text-danger"}`}>Balance del período</p>
-          <p className={`mt-1.5 text-2xl font-bold tabular-nums ${balance >= 0 ? "text-brand-600" : "text-danger"}`}>{fmt(balance)}</p>
-        </div>
-      </div>
+              <section className={`${ui.card} p-4 lg:p-5`}>
+                <h2 className="text-base font-bold">Resultado por busito</h2>
+                <div className="mt-2 overflow-x-auto">
+                  <table className="w-full text-xs sm:text-sm">
+                    <thead className="border-b border-border text-xs text-muted">
+                      <tr>{["Unidad", "Ingresos", "Gastos", "Directo"].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {data.units.map((u) => (
+                        <tr key={u.id ?? "empresa"}>
+                          <th scope="row" className="py-0 pr-2 text-left font-normal"><Link href={unitLink(u.id)} className="flex min-h-11 items-center font-bold text-brand">{u.name}</Link></th>
+                          <td className={td}>{money(u.ingresos)}</td>
+                          <td className={td}>{money(u.gastos)}</td>
+                          <td className={`${td} font-bold ${u.directo < 0 ? "text-danger" : ""}`}>{money(u.directo)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-2"><Note>Los pagos de escuelas y empresas quedan en la cuenta de la empresa. El resultado directo de un busito no es su rentabilidad total.</Note></div>
+              </section>
+            </div>
 
-      {/* Bar chart */}
-      <div className={ui.card}>
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="text-sm font-semibold text-ink">Ingresos vs Egresos por mes</h2>
-        </div>
-        <div className="p-5">
-          <div className="h-64">
-            {mounted && monthly.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthly} barGap={4} barCategoryGap="30%">
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.91 0.004 255)" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "oklch(0.50 0.012 255)" }} axisLine={false} tickLine={false} />
-                  <YAxis width={64} tick={{ fontSize: 11, fill: "oklch(0.50 0.012 255)" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => fmt(v)} />
-                  <Tooltip formatter={(v) => fmt(Number(v))} contentStyle={tooltipStyle} />
-                  <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} iconType="circle" iconSize={8} />
-                  <Bar dataKey="ingresos" name="Ingresos" fill="oklch(0.58 0.18 150)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="egresos"  name="Egresos"  fill="oklch(0.55 0.20 25)"  radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-border bg-bg text-sm text-muted">
-                {!mounted ? "Cargando..." : "Sin datos para el período."}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Line chart */}
-      {mounted && balanceLine.length > 1 && (
-        <div className={ui.card}>
-          <div className="border-b border-border px-5 py-4">
-            <h2 className="text-sm font-semibold text-ink">Balance acumulado</h2>
-          </div>
-          <div className="p-5">
-            <div className="h-48">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={balanceLine}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.91 0.004 255)" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "oklch(0.50 0.012 255)" }} axisLine={false} tickLine={false} />
-                  <YAxis width={64} tick={{ fontSize: 11, fill: "oklch(0.50 0.012 255)" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => fmt(v)} />
-                  <Tooltip formatter={(v) => fmt(Number(v))} contentStyle={tooltipStyle} />
-                  <Line type="monotone" dataKey="acumulado" name="Balance acumulado" stroke="oklch(0.50 0.24 264)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                </LineChart>
-              </ResponsiveContainer>
+            <div className="min-w-0 space-y-4">
+              <section className={`${ui.card} p-4 lg:p-5`}>
+                <h2 className="text-base font-bold">Gastos por categoría</h2>
+                {expenses.length ? bars(expenses) : <p className="py-2 text-sm text-muted">Sin gastos en el periodo.</p>}
+                <p className="flex justify-between gap-3 border-t border-border pt-3 text-sm font-bold"><span>Gastos deducibles</span><span className="tabular-nums">{money(data.deducibles)}</span></p>
+              </section>
+              {incomes.length > 0 && (
+                <section className={`${ui.card} p-4 lg:p-5`}>
+                  <h2 className="text-base font-bold">Ingresos por categoría</h2>
+                  {bars(incomes)}
+                </section>
+              )}
+              <section className={`${ui.card} p-4 lg:p-5`}>
+                <h2 className="text-base font-bold">Fuera del periodo</h2>
+                <dl className="mt-2 space-y-3 text-sm">
+                  {scope === "" && history.data && (
+                    <div className="flex justify-between gap-3"><dt className="text-muted">Saldo de todo el historial</dt><dd className="font-bold tabular-nums">{money(history.data.totals.balance)}</dd></div>
+                  )}
+                  {receivable !== null && (
+                    <div className="flex justify-between gap-3"><dt className="text-muted">Por cobrar hoy (no suma al balance)</dt><dd className="font-bold tabular-nums">{money(receivable)}</dd></div>
+                  )}
+                </dl>
+                {receivable !== null && <Link href="/cobros" className="mt-1 flex min-h-11 items-center gap-1 text-sm font-bold text-brand">Ver cobros<Icon name="right" className="h-4 w-4" /></Link>}
+              </section>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Busito table */}
-      {busitoStats.length > 0 && (
-        <div className={ui.card}>
-          <div className="border-b border-border px-5 py-4">
-            <h2 className="text-sm font-semibold text-ink">Rendimiento por busito</h2>
-            <p className="text-xs text-muted">Ordenado por ingresos totales</p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="border-b border-border">
-                <tr>
-                  {["Busito", "Ingresos", "Egresos", "Balance", "Movimientos"].map((h) => (
-                    <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-muted">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {busitoStats.map((b) => (
-                  <tr key={b.id} className="hover:bg-surface-2 transition-colors">
-                    <td className="px-5 py-3 font-medium text-ink">{b.name}</td>
-                    <td className="px-5 py-3 font-semibold tabular-nums text-success-700">{fmt(b.ingresos)}</td>
-                    <td className="px-5 py-3 font-semibold tabular-nums text-danger">{fmt(b.egresos)}</td>
-                    <td className={`px-5 py-3 font-semibold tabular-nums ${b.balance >= 0 ? "text-brand-600" : "text-danger"}`}>{fmt(b.balance)}</td>
-                    <td className="px-5 py-3 text-muted">{b.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+        )}
     </DashboardShell>
   );
 }

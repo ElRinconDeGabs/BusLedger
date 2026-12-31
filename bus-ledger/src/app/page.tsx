@@ -1,23 +1,5 @@
-"use client"
-
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { isAuthenticated } from "@/lib/auth"
+import { redirect } from "next/navigation";
 
 export default function Home() {
-
-  const router = useRouter()
-
-  useEffect(() => {
-
-    if (isAuthenticated()) {
-      router.push("/login")
-    } else {
-      router.push("/login")
-    }
-
-  }, [])
-
-  return null
-
+  redirect("/login");
 }
