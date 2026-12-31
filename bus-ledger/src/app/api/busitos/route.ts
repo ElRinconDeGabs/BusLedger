@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserContext } from "@/lib/server/getAuth";
+import { resolveOwner, parseBusitoNumbers } from "@/lib/server/busitos";
 
 const VALID_STATUS = new Set(["ACTIVO", "INACTIVO", "EN_MANTENIMIENTO"]);
 
 export async function GET(req: NextRequest) {
-  const ctx = getUserContext(req);
+  const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
-    const where =
-      ctx.role === "ADMIN"
-        ? { organizationId: ctx.organizationId }
-        : { userId: ctx.userId };
+    const where = {
+      deletedAt: null,
+      ...(ctx.role === "ADMIN" ? { organizationId: ctx.organizationId } : { userId: ctx.userId }),
+    };
 
     const busitos = await prisma.busito.findMany({
       where,
@@ -30,11 +31,11 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ctx = getUserContext(req);
+  const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
-    const body = await req.json() as Record<string, unknown>;
+    const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
     const { name, description, plateNumber, capacity, model, year, status } = body;
 
     if (!name || String(name).trim().length < 1) {
@@ -46,16 +47,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Estado inválido" }, { status: 400 });
     }
 
+    const numbers = parseBusitoNumbers(capacity, year);
+    if (!numbers) return NextResponse.json({ error: "Año o capacidad inválidos" }, { status: 400 });
+
+    const userId = await resolveOwner(body.userId, ctx);
+    if (!userId) return NextResponse.json({ error: "Responsable no válido" }, { status: 400 });
+
     const busito = await prisma.busito.create({
       data: {
         name: String(name).trim(),
         description: description ? String(description).trim() : null,
         plateNumber: plateNumber ? String(plateNumber).trim() : null,
-        capacity: capacity ? parseInt(String(capacity), 10) : null,
+        capacity: numbers.capacity,
         model: model ? String(model).trim() : null,
-        year: year ? parseInt(String(year), 10) : null,
+        year: numbers.year,
         status: rawStatus as "ACTIVO" | "INACTIVO" | "EN_MANTENIMIENTO",
-        userId: ctx.userId,
+        userId,
         organizationId: ctx.organizationId,
       },
     });

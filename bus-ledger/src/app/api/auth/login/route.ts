@@ -5,13 +5,18 @@ import jwt from "jsonwebtoken";
 import { AUTH_COOKIE, checkRateLimit } from "@/lib/server/getAuth";
 
 export async function POST(req: NextRequest) {
-  const limited = checkRateLimit(req);
-  if (limited) return limited;
-
   try {
-    const { email, password } = await req.json();
+    const limited = await checkRateLimit(req);
+    if (limited) return limited;
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    const email = String(body.email ?? "").toLowerCase().trim();
+    const password = String(body.password ?? "");
+    if (!email || !password) {
+      return NextResponse.json({ error: "Correo y contraseña son requeridos" }, { status: 400 });
+    }
+
+    const user = await prisma.user.findFirst({ where: { email, deletedAt: null } });
     const passwordMatch = user ? await bcrypt.compare(password, user.password) : false;
 
     if (!user || !passwordMatch) {

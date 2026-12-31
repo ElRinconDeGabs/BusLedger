@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getUserIdFromToken } from "@/lib/server/getAuth";
 
 export async function GET(req: NextRequest) {
-  const requesterId = getUserIdFromToken(req);
+  const requesterId = await getUserIdFromToken(req);
   if (!requesterId) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {

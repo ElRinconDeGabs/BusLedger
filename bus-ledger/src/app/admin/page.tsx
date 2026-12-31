@@ -60,6 +60,15 @@ export default function AdminPage() {
     toast.success("Eliminado"); await reload();
   };
 
+  const resetPassword = async (u: OrgUser) => {
+    const password = prompt(`Nueva contraseña temporal para ${u.name} (mínimo 8, con letras y números):`);
+    if (!password) return;
+    const r = await fetch(`/api/admin/users/${u.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
+    const d = await r.json() as { error?: string };
+    if (!r.ok) { toast.error(d.error ?? "Error"); return; }
+    toast.success("Contraseña restablecida");
+  };
+
   const saveOrg = async (e: React.FormEvent) => {
     e.preventDefault(); setSavOrg(true);
     try {
@@ -145,6 +154,7 @@ export default function AdminPage() {
                       ? <span className="text-xs text-faint">Tú</span>
                       : <div className="flex gap-1.5">
                           <button onClick={() => changeRole(u.id, u.role === "ADMIN" ? "USER" : "ADMIN")} className={`${ui.btn.secondary} py-1 px-2.5 text-xs`}>{u.role === "ADMIN" ? "→ Usuario" : "→ Admin"}</button>
+                          <button onClick={() => resetPassword(u)} className={`${ui.btn.secondary} py-1 px-2.5 text-xs`}>Contraseña</button>
                           <button onClick={() => del(u)} className={`${ui.btn.danger} py-1 px-2.5 text-xs`}>Eliminar</button>
                         </div>
                     }
@@ -167,6 +177,7 @@ export default function AdminPage() {
               {u.id !== me?.id && (
                 <div className="flex gap-2">
                   <button onClick={() => changeRole(u.id, u.role === "ADMIN" ? "USER" : "ADMIN")} className={`${ui.btn.secondary} py-1.5 px-2.5 text-xs`}>{u.role === "ADMIN" ? "→ Usuario" : "→ Admin"}</button>
+                  <button onClick={() => resetPassword(u)} className={`${ui.btn.secondary} py-1.5 px-2.5 text-xs`}>Contraseña</button>
                   <button onClick={() => del(u)} className={`${ui.btn.danger} py-1.5 px-2.5 text-xs`}>Eliminar</button>
                 </div>
               )}

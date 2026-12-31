@@ -7,12 +7,14 @@ import { formatMoney } from "@/lib/display-settings";
 import { useDisplaySettings } from "@/lib/use-display-settings";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
 import { ui } from "@/lib/ui";
+import { formatDay } from "@/lib/dates";
+import { useOwners } from "@/lib/use-owners";
 import * as toast from "@/lib/toast";
 
 type TxType = "INGRESO" | "GASTO";
 type BusitoStatus = "ACTIVO" | "INACTIVO" | "EN_MANTENIMIENTO";
 type Tx = { id: number; amount: number; description: string; type: TxType; category?: string; date: string };
-type Busito = { id: number; name: string; description?: string; plateNumber?: string; capacity?: number; model?: string; year?: number; status: BusitoStatus; createdAt: string; transactions: Tx[] };
+type Busito = { id: number; name: string; description?: string; plateNumber?: string; capacity?: number; model?: string; year?: number; status: BusitoStatus; createdAt: string; userId: number; transactions: Tx[] };
 
 const statusLabel: Record<BusitoStatus, string> = { ACTIVO: "Activo", INACTIVO: "Inactivo", EN_MANTENIMIENTO: "Mantenimiento" };
 const statusCls: Record<BusitoStatus, string>   = { ACTIVO: "bg-success-100 text-success-700", INACTIVO: "bg-surface-2 text-muted border border-border", EN_MANTENIMIENTO: "bg-warning-100 text-warning-700" };
@@ -23,7 +25,8 @@ export default function BusitoDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [busito, setBusito] = useState<Busito | null>(null);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ name: "", description: "", plateNumber: "", capacity: "", model: "", year: "", status: "ACTIVO" as BusitoStatus });
+  const owners = useOwners();
+  const [form, setForm] = useState({ name: "", description: "", plateNumber: "", capacity: "", model: "", year: "", status: "ACTIVO" as BusitoStatus, userId: "" });
 
   useEffect(() => { void load(); }, [id]);
 
@@ -32,7 +35,7 @@ export default function BusitoDetailPage() {
     if (!res.ok) { router.push("/busitos"); return; }
     const d = (await res.json()) as Busito;
     setBusito(d);
-    setForm({ name: d.name, description: d.description ?? "", plateNumber: d.plateNumber ?? "", capacity: d.capacity ? String(d.capacity) : "", model: d.model ?? "", year: d.year ? String(d.year) : "", status: d.status });
+    setForm({ name: d.name, description: d.description ?? "", plateNumber: d.plateNumber ?? "", capacity: d.capacity ? String(d.capacity) : "", model: d.model ?? "", year: d.year ? String(d.year) : "", status: d.status, userId: String(d.userId) });
   };
 
   const save = async (e: React.FormEvent) => {
@@ -112,7 +115,7 @@ export default function BusitoDetailPage() {
               <tbody className="divide-y divide-border">
                 {busito.transactions.map((tx) => (
                   <tr key={tx.id} className="hover:bg-surface-2 transition-colors">
-                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{new Date(tx.date).toLocaleDateString("es-PA")}</td>
+                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{formatDay(tx.date)}</td>
                     <td className="px-4 py-3 text-ink">{tx.description}</td>
                     <td className="px-4 py-3 text-xs text-muted">{tx.category ?? "—"}</td>
                     <td className="px-4 py-3">
@@ -150,6 +153,14 @@ export default function BusitoDetailPage() {
                   <option value="EN_MANTENIMIENTO">En mantenimiento</option>
                 </select>
               </div>
+              {owners.length > 0 && (
+                <div>
+                  <label className={ui.label}>Responsable</label>
+                  <select value={form.userId} onChange={(e) => setForm((f) => ({ ...f, userId: e.target.value }))} className={ui.select}>
+                    {owners.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                  </select>
+                </div>
+              )}
               <div><label className={ui.label}>Modelo</label><input value={form.model} onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))} placeholder="Opcional" className={ui.input} /></div>
               <div><label className={ui.label}>Año</label><input type="number" min={1980} max={2100} value={form.year} onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))} placeholder="Opcional" className={ui.input} /></div>
               <div><label className={ui.label}>Capacidad (pax)</label><input type="number" min={1} value={form.capacity} onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))} placeholder="Opcional" className={ui.input} /></div>

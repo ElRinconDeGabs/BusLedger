@@ -1,16 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getUserContext } from "@/lib/server/getAuth";
+import { requireAdmin } from "@/lib/server/getAuth";
 
 export async function PATCH(req: NextRequest) {
-  const ctx = getUserContext(req);
-  if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-  if (ctx.role !== "ADMIN") return NextResponse.json({ error: "Acceso denegado" }, { status: 403 });
+  const { error, ctx } = await requireAdmin(req);
+  if (error) return error;
 
   try {
-    const { name } = await req.json();
+    const { name } = ((await req.json().catch(() => null)) ?? {}) as { name?: unknown };
 
-    if (!name?.trim()) {
+    if (!String(name ?? "").trim()) {
       return NextResponse.json({ error: "El nombre es requerido" }, { status: 400 });
     }
 

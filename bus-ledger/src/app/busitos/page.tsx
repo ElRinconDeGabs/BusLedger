@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
 import BusitoCard from "@/components/dashboard/busito-card";
 import { ui } from "@/lib/ui";
+import { useOwners } from "@/lib/use-owners";
 import * as toast from "@/lib/toast";
 
 type BusitoStatus = "ACTIVO" | "INACTIVO" | "EN_MANTENIMIENTO";
 type Busito = { id: number; name: string; description?: string; plateNumber?: string; capacity?: number; model?: string; year?: number; status: BusitoStatus; createdAt: string };
 
-const empty = { name: "", description: "", plateNumber: "", capacity: "", model: "", year: "", status: "ACTIVO" as BusitoStatus };
+const empty = { name: "", description: "", plateNumber: "", capacity: "", model: "", year: "", status: "ACTIVO" as BusitoStatus, userId: "" };
 
 export default function BusitosPage() {
   const [busitos, setBusitos]   = useState<Busito[]>([]);
@@ -17,6 +18,7 @@ export default function BusitosPage() {
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm]         = useState(empty);
+  const owners = useOwners();
 
   useEffect(() => { void fetch_(); }, []);
 
@@ -43,7 +45,7 @@ export default function BusitosPage() {
   };
 
   const remove = async (id: number) => {
-    if (!confirm("¿Eliminar este busito y todas sus transacciones?")) return;
+    if (!confirm("¿Eliminar este busito? Sus transacciones se conservan en el historial.")) return;
     const res = await fetch(`/api/busitos/${id}`, { method: "DELETE" });
     if (res.ok) { toast.success("Eliminado"); await fetch_(); }
     else toast.error("Error al eliminar");
@@ -88,6 +90,15 @@ export default function BusitosPage() {
                   <option value="EN_MANTENIMIENTO">En mantenimiento</option>
                 </select>
               </div>
+              {owners.length > 0 && (
+                <div>
+                  <label className={ui.label}>Responsable</label>
+                  <select value={form.userId} onChange={(e) => setForm((f) => ({ ...f, userId: e.target.value }))} className={ui.select}>
+                    <option value="">Yo</option>
+                    {owners.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className={ui.label}>Modelo</label>
                 <input placeholder="Hyundai County" value={form.model} onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))} className={ui.input} />

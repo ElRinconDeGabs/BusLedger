@@ -5,10 +5,11 @@ import DashboardShell from "@/components/dashboard/dashboard-shell";
 import { formatMoney } from "@/lib/display-settings";
 import { useDisplaySettings } from "@/lib/use-display-settings";
 import { ui } from "@/lib/ui";
+import { downloadCsv } from "@/lib/csv";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend, LineChart, Line } from "recharts";
 
 type Summary = { totals: { ingresos: number; egresos: number; balance: number }; monthly: { month: string; ingresos: number; egresos: number }[] };
-type Transaction = { id: number; amount: number; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string } };
+type Transaction = { id: number; amount: number; description: string; category?: string; date: string; type: "INGRESO" | "GASTO"; busito?: { id: number; name: string } };
 type BusitoStat = { id: number; name: string; ingresos: number; egresos: number; balance: number; count: number };
 
 const PERIODS = [{ label: "3 meses", v: 3 }, { label: "6 meses", v: 6 }, { label: "12 meses", v: 12 }, { label: "Todo", v: 0 }];
@@ -73,6 +74,16 @@ export default function ReportesPage() {
             {p.label}
           </button>
         ))}
+        <button
+          onClick={() => downloadCsv("transacciones.csv", [
+            ["Fecha", "Tipo", "Categoría", "Descripción", "Busito", "Monto"],
+            ...txs.map((t) => [t.date.slice(0, 10), t.type, t.category ?? "", t.description, t.busito?.name ?? "", t.amount.toFixed(2)]),
+          ])}
+          disabled={txs.length === 0}
+          className={`${ui.btn.secondary} ml-auto`}
+        >
+          Exportar CSV
+        </button>
       </div>
 
       {/* Summary stats */}

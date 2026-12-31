@@ -1,13 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import { getUserContext } from "@/lib/server/getAuth";
-
-function normalizeType(raw: string): "INGRESO" | "GASTO" | null {
-  const t = String(raw).toUpperCase().trim();
-  if (t === "INGRESO" || t === "INCOME") return "INGRESO";
-  if (t === "GASTO" || t === "EXPENSE") return "GASTO";
-  return null;
-}
+import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
+import { isValidCategory, type TxType } from "@/lib/categories";
 
 async function findTx(id: number, ctx: { role: string; userId: number; organizationId: number }) {
   return prisma.transaction.findFirst({
@@ -15,20 +10,21 @@ async function findTx(id: number, ctx: { role: string; userId: number; organizat
       ctx.role === "ADMIN"
         ? { id, busito: { organizationId: ctx.organizationId } }
         : { id, userId: ctx.userId },
-    select: { id: true },
+    select: { id: true, type: true, category: true },
   });
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const ctx = getUserContext(req);
+  const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
     const { id } = await params;
-    const tx = await findTx(Number(id), ctx);
+    const txId = parseId(id);
+    const tx = txId ? await findTx(txId, ctx) : null;
     if (!tx) return NextResponse.json({ error: "Transacción no encontrada" }, { status: 404 });
 
-    await prisma.transaction.delete({ where: { id: Number(id) } });
+    await prisma.transaction.delete({ where: { id: tx.id } });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Error deleting transaction:", error);
@@ -37,14 +33,15 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 }
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const ctx = getUserContext(req);
+  const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
     const { id } = await params;
-    const body = await req.json() as Record<string, unknown>;
+    const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
 
-    const tx = await findTx(Number(id), ctx);
+    const txId = parseId(id);
+    const tx = txId ? await findTx(txId, ctx) : null;
     if (!tx) return NextResponse.json({ error: "Transacción no encontrada" }, { status: 404 });
 
     const updateData: Record<string, unknown> = {};
@@ -56,8 +53,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     if (body.amount !== undefined) {
-      const amt = Number(body.amount);
-      if (isNaN(amt) || amt <= 0) return NextResponse.json({ error: "El monto debe ser mayor a cero" }, { status: 400 });
+      const amt = parseAmount(body.amount);
+      if (amt === null) return NextResponse.json({ error: "El monto debe ser mayor a cero" }, { status: 400 });
       updateData.amount = amt;
     }
 
@@ -68,7 +65,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     if (body.category !== undefined) {
-      updateData.category = body.category ? String(body.category).trim() : null;
+      const category = body.category ? String(body.category) : null;
+      const type = (updateData.type ?? tx.type) as TxType;
+      // Se admite conservar una categoría antigua que ya no esté en la lista
+      if (category && category !== tx.category && !isValidCategory(type, category)) {
+        return NextResponse.json({ error: "Categoría inválida" }, { status: 400 });
+      }
+      updateData.category = category;
     }
 
     if (body.date !== undefined) {
@@ -78,12 +81,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     const updated = await prisma.transaction.update({
-      where: { id: Number(id) },
+      where: { id: tx.id },
       data: updateData,
       include: { busito: { select: { id: true, name: true } } },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json({ ...updated, amount: Number(updated.amount) });
   } catch (error) {
     console.error("Error updating transaction:", error);
     return NextResponse.json({ error: "Error al actualizar transacción" }, { status: 500 });

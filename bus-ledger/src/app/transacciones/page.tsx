@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
 import { formatMoney } from "@/lib/display-settings";
 import { useDisplaySettings } from "@/lib/use-display-settings";
 import { ui } from "@/lib/ui";
+import { CATS, type TxType } from "@/lib/categories";
+import { formatDay, today } from "@/lib/dates";
 import * as toast from "@/lib/toast";
 
-type TxType = "INGRESO" | "GASTO";
 type Busito = { id: number; name: string };
 type Transaction = { id: number; amount: number; description: string; type: TxType; category?: string; date: string; busito?: { id: number; name: string } };
 
-const CATS: Record<TxType, { value: string; label: string }[]> = {
-  INGRESO: [{ value: "mensualidad", label: "Mensualidad" }, { value: "viaje_especial", label: "Viaje especial" }, { value: "charter", label: "Charter" }, { value: "subsidio", label: "Subsidio" }, { value: "otro", label: "Otro" }],
-  GASTO:   [{ value: "combustible", label: "Combustible" }, { value: "mantenimiento", label: "Mantenimiento" }, { value: "repuesto", label: "Repuesto" }, { value: "seguro", label: "Seguro" }, { value: "salario", label: "Salario" }, { value: "cuota", label: "Cuota" }, { value: "multa", label: "Multa" }, { value: "peaje", label: "Peaje" }, { value: "otro", label: "Otro" }],
-};
-const today = () => new Date().toISOString().slice(0, 10);
+const PAGE_SIZE = 50;
 
 export default function TransaccionesPage() {
   const settings = useDisplaySettings();
@@ -29,13 +26,25 @@ export default function TransaccionesPage() {
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [editForm, setEdit]   = useState({ description: "", amount: "", type: "INGRESO" as TxType, category: "", date: "" });
   const [saving, setSaving]   = useState(false);
+  const [page, setPage]       = useState(1);
+  const [total, setTotal]     = useState(0);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [page, search, typeFilter, busFilter]);
 
   const load = async () => {
-    const [bRes, tRes] = await Promise.all([fetch("/api/busitos"), fetch("/api/transactions")]);
+    const query = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page) });
+    if (search) query.set("search", search);
+    if (typeFilter !== "all") query.set("type", typeFilter);
+    if (busFilter !== "all") query.set("busitoId", busFilter);
+    const [bRes, tRes] = await Promise.all([fetch("/api/busitos"), fetch(`/api/transactions?${query}`)]);
     if (bRes.ok) { const d = (await bRes.json()) as Busito[]; setBusitos(d); setForm((f) => ({ ...f, busitoId: f.busitoId || String(d[0]?.id ?? "") })); }
-    if (tRes.ok) setTxs((await tRes.json()) as Transaction[]);
+    if (tRes.ok) {
+      const count = Number(tRes.headers.get("X-Total-Count") ?? 0);
+      setTotal(count);
+      setTxs((await tRes.json()) as Transaction[]);
+      // Si se borró lo último de una página, retrocede
+      if (page > 1 && (page - 1) * PAGE_SIZE >= count) setPage(page - 1);
+    }
   };
 
   const fmt = (n: number) => formatMoney(n, settings);
@@ -72,12 +81,7 @@ export default function TransaccionesPage() {
     } finally { setSaving(false); }
   };
 
-  const filtered = useMemo(() => txs.filter((tx) => {
-    const s = !search || tx.description.toLowerCase().includes(search.toLowerCase());
-    const t = typeFilter === "all" || tx.type === typeFilter;
-    const b = busFilter === "all" || String(tx.busito?.id) === busFilter;
-    return s && t && b;
-  }), [txs, search, typeFilter, busFilter]);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const TypeToggle = ({ value, onChange }: { value: TxType; onChange: (v: TxType) => void }) => (
     <div className="flex overflow-hidden rounded-lg border border-border">
@@ -92,7 +96,7 @@ export default function TransaccionesPage() {
 
   return (
     <DashboardShell title="Transacciones" currentPath="/transacciones">
-      <div className="grid gap-5 lg:grid-cols-[300px,1fr]">
+      <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
         {/* Form */}
         <div className={ui.card}>
           <div className="border-b border-border px-5 py-4">
@@ -139,18 +143,18 @@ export default function TransaccionesPage() {
         <div className={ui.card}>
           <div className="border-b border-border px-5 py-4">
             <h2 className="text-sm font-semibold text-ink">Historial</h2>
-            <p className="text-xs text-muted">{filtered.length} resultado{filtered.length !== 1 ? "s" : ""}</p>
+            <p className="text-xs text-muted">{total} resultado{total !== 1 ? "s" : ""}</p>
           </div>
 
           {/* Filters */}
           <div className="grid gap-2 border-b border-border p-4 sm:grid-cols-3">
-            <input placeholder="Buscar..." value={search} onChange={(e) => setSearch(e.target.value)} className={ui.input} />
-            <select value={typeFilter} onChange={(e) => setType(e.target.value)} className={ui.select}>
+            <input placeholder="Buscar..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className={ui.input} />
+            <select value={typeFilter} onChange={(e) => { setType(e.target.value); setPage(1); }} className={ui.select}>
               <option value="all">Todos los tipos</option>
               <option value="INGRESO">Ingresos</option>
               <option value="GASTO">Gastos</option>
             </select>
-            <select value={busFilter} onChange={(e) => setBus(e.target.value)} className={ui.select}>
+            <select value={busFilter} onChange={(e) => { setBus(e.target.value); setPage(1); }} className={ui.select}>
               <option value="all">Todos los busitos</option>
               {busitos.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
@@ -158,7 +162,7 @@ export default function TransaccionesPage() {
 
           {/* Mobile */}
           <div className="divide-y divide-border md:hidden">
-            {filtered.map((tx) => (
+            {txs.map((tx) => (
               <div key={tx.id} className="p-4">
                 <div className="flex items-start justify-between gap-3 mb-1">
                   <p className="text-sm font-medium text-ink leading-snug">{tx.description}</p>
@@ -166,7 +170,7 @@ export default function TransaccionesPage() {
                     {tx.type === "INGRESO" ? "Ingreso" : "Gasto"}
                   </span>
                 </div>
-                <p className="text-xs text-muted mb-2">{new Date(tx.date).toLocaleDateString("es-PA")} · {tx.busito?.name ?? "—"}{tx.category ? ` · ${tx.category}` : ""}</p>
+                <p className="text-xs text-muted mb-2">{formatDay(tx.date)} · {tx.busito?.name ?? "—"}{tx.category ? ` · ${tx.category}` : ""}</p>
                 <div className="flex items-center justify-between">
                   <p className={`text-base font-bold tabular-nums ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>
                     {tx.type === "INGRESO" ? "+" : "−"}{fmt(tx.amount)}
@@ -178,7 +182,7 @@ export default function TransaccionesPage() {
                 </div>
               </div>
             ))}
-            {filtered.length === 0 && <div className="py-12 text-center text-sm text-muted">Sin resultados.</div>}
+            {txs.length === 0 && <div className="py-12 text-center text-sm text-muted">Sin resultados.</div>}
           </div>
 
           {/* Desktop table */}
@@ -192,9 +196,9 @@ export default function TransaccionesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filtered.map((tx) => (
+                {txs.map((tx) => (
                   <tr key={tx.id} className="hover:bg-surface-2 transition-colors">
-                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{new Date(tx.date).toLocaleDateString("es-PA")}</td>
+                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{formatDay(tx.date)}</td>
                     <td className="px-4 py-3 max-w-[180px] truncate font-medium text-ink">{tx.description}</td>
                     <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{tx.category ?? "—"}</td>
                     <td className="px-4 py-3">
@@ -214,12 +218,20 @@ export default function TransaccionesPage() {
                     </td>
                   </tr>
                 ))}
-                {filtered.length === 0 && (
+                {txs.length === 0 && (
                   <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-muted">Sin resultados.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
+
+          {pages > 1 && (
+            <div className="flex items-center justify-between gap-3 border-t border-border p-4">
+              <button onClick={() => setPage((n) => n - 1)} disabled={page <= 1} className={ui.btn.secondary}>Anterior</button>
+              <span className="text-xs text-muted">Página {page} de {pages}</span>
+              <button onClick={() => setPage((n) => n + 1)} disabled={page >= pages} className={ui.btn.secondary}>Siguiente</button>
+            </div>
+          )}
         </div>
       </div>
 

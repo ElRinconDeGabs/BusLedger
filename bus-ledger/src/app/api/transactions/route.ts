@@ -1,36 +1,31 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import { getUserContext } from "@/lib/server/getAuth";
+import { normalizeType, parseAmount, parseId } from "@/lib/server/validation";
+import { isValidCategory } from "@/lib/categories";
 
 const MAX_LIMIT = 500;
 
-const VALID_CATEGORIES_GASTO = ["combustible", "mantenimiento", "repuesto", "seguro", "salario", "cuota", "multa", "peaje", "lavado", "otro"];
-const VALID_CATEGORIES_INGRESO = ["mensualidad", "viaje_especial", "charter", "subsidio", "otro"];
-
-function normalizeType(raw: string): "INGRESO" | "GASTO" | null {
-  const t = String(raw).toUpperCase().trim();
-  if (t === "INGRESO" || t === "INCOME") return "INGRESO";
-  if (t === "GASTO" || t === "EXPENSE") return "GASTO";
-  return null;
-}
-
 export async function GET(req: NextRequest) {
-  const ctx = getUserContext(req);
+  const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
     const url = new URL(req.url);
     const limitParam = url.searchParams.get("limit");
+    const pageParam = url.searchParams.get("page");
     const fromParam = url.searchParams.get("from");
     const toParam = url.searchParams.get("to");
     const typeParam = url.searchParams.get("type");
     const busitoParam = url.searchParams.get("busitoId");
+    const search = url.searchParams.get("search")?.trim();
 
     const rawLimit = limitParam ? Number(limitParam) : null;
     const limit =
-      rawLimit && !Number.isNaN(rawLimit) && rawLimit > 0
+      rawLimit && Number.isInteger(rawLimit) && rawLimit > 0
         ? Math.min(rawLimit, MAX_LIMIT)
         : undefined;
+    const page = parseId(pageParam) ?? 1;
 
     const dateFilter: { gte?: Date; lte?: Date } = {};
     if (fromParam) {
@@ -40,7 +35,7 @@ export async function GET(req: NextRequest) {
     if (toParam) {
       const d = new Date(toParam);
       if (!isNaN(d.getTime())) {
-        d.setHours(23, 59, 59, 999);
+        d.setUTCHours(23, 59, 59, 999);
         dateFilter.lte = d;
       }
     }
@@ -51,22 +46,30 @@ export async function GET(req: NextRequest) {
         : { userId: ctx.userId };
 
     const typeFilter = typeParam ? normalizeType(typeParam) : null;
+    const busitoId = busitoParam ? parseId(busitoParam) : null;
 
     const where = {
       ...orgFilter,
       ...(Object.keys(dateFilter).length > 0 ? { date: dateFilter } : {}),
       ...(typeFilter ? { type: typeFilter } : {}),
-      ...(busitoParam ? { busitoId: Number(busitoParam) } : {}),
+      ...(busitoId ? { busitoId } : {}),
+      ...(search ? { description: { contains: search, mode: "insensitive" as const } } : {}),
     };
 
-    const transactions = await prisma.transaction.findMany({
-      where,
-      orderBy: { date: "desc" },
-      ...(limit ? { take: limit } : {}),
-      include: { busito: { select: { id: true, name: true } } },
-    });
+    const [transactions, total] = await Promise.all([
+      prisma.transaction.findMany({
+        where,
+        orderBy: [{ date: "desc" }, { id: "desc" }],
+        ...(limit ? { take: limit, skip: (page - 1) * limit } : {}),
+        include: { busito: { select: { id: true, name: true } } },
+      }),
+      prisma.transaction.count({ where }),
+    ]);
 
-    return NextResponse.json(transactions);
+    return NextResponse.json(
+      transactions.map((t) => ({ ...t, amount: Number(t.amount) })),
+      { headers: { "X-Total-Count": String(total) } }
+    );
   } catch (error) {
     console.error("Error fetching transactions:", error);
     return NextResponse.json({ error: "Error al obtener transacciones" }, { status: 500 });
@@ -74,19 +77,19 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ctx = getUserContext(req);
+  const ctx = await getUserContext(req);
   if (!ctx) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
-    const body = await req.json() as Record<string, unknown>;
-    const { amount, description, type: rawType, busitoId, category, date: rawDate } = body;
+    const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    const { amount, description, type: rawType, busitoId: rawBusitoId, category, date: rawDate } = body;
 
-    if (!amount || !description || !rawType || !busitoId) {
+    if (!amount || !description || !rawType || !rawBusitoId) {
       return NextResponse.json({ error: "Datos incompletos: amount, description, type y busitoId son requeridos" }, { status: 400 });
     }
 
-    const parsedAmount = Number(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    const parsedAmount = parseAmount(amount);
+    if (parsedAmount === null) {
       return NextResponse.json({ error: "El monto debe ser un número mayor a cero" }, { status: 400 });
     }
 
@@ -99,18 +102,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Tipo debe ser 'INGRESO' o 'GASTO'" }, { status: 400 });
     }
 
+    if (category && !isValidCategory(type, String(category))) {
+      return NextResponse.json({ error: "Categoría inválida" }, { status: 400 });
+    }
+
     const date = rawDate ? new Date(String(rawDate)) : new Date();
     if (isNaN(date.getTime())) {
       return NextResponse.json({ error: "Fecha inválida" }, { status: 400 });
     }
 
-    const busito = await prisma.busito.findFirst({
-      where:
-        ctx.role === "ADMIN"
-          ? { id: Number(busitoId), organizationId: ctx.organizationId }
-          : { id: Number(busitoId), userId: ctx.userId },
-      select: { id: true },
-    });
+    const busitoId = parseId(rawBusitoId);
+    const busito = busitoId
+      ? await prisma.busito.findFirst({
+          where: {
+            id: busitoId,
+            deletedAt: null,
+            ...(ctx.role === "ADMIN" ? { organizationId: ctx.organizationId } : { userId: ctx.userId }),
+          },
+          select: { id: true },
+        })
+      : null;
     if (!busito) return NextResponse.json({ error: "Busito no válido o sin acceso" }, { status: 400 });
 
     const transaction = await prisma.transaction.create({
@@ -118,15 +129,15 @@ export async function POST(req: NextRequest) {
         amount: parsedAmount,
         description: String(description).trim(),
         type,
-        category: category ? String(category).trim() : null,
+        category: category ? String(category) : null,
         date,
         userId: ctx.userId,
-        busitoId: Number(busitoId),
+        busitoId: busito.id,
       },
       include: { busito: { select: { id: true, name: true } } },
     });
 
-    return NextResponse.json(transaction, { status: 201 });
+    return NextResponse.json({ ...transaction, amount: Number(transaction.amount) }, { status: 201 });
   } catch (error) {
     console.error("Error creating transaction:", error);
     return NextResponse.json({ error: "Error al crear transacción" }, { status: 500 });

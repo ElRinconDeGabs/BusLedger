@@ -6,7 +6,7 @@ const VALID_LOCALES = new Set(["es-PA", "es-DO", "es-MX", "es-CO", "es-AR", "es-
 const VALID_CURRENCIES = new Set(["USD", "PAB", "DOP", "MXN", "COP", "ARS", "EUR"]);
 
 export async function PATCH(req: NextRequest) {
-  const userId = getUserIdFromToken(req);
+  const userId = await getUserIdFromToken(req);
   if (!userId) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {

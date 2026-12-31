@@ -2,22 +2,13 @@ import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { checkRateLimit } from "@/lib/server/getAuth";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function validatePassword(pw: string): string | null {
-  if (pw.length < 8) return "La contraseña debe tener al menos 8 caracteres";
-  if (pw.length > 100) return "La contraseña no puede superar los 100 caracteres";
-  if (!/[A-Za-z]/.test(pw)) return "La contraseña debe contener al menos una letra";
-  if (!/[0-9]/.test(pw)) return "La contraseña debe contener al menos un número";
-  return null;
-}
+import { EMAIL_RE, validatePassword } from "@/lib/server/validation";
 
 export async function POST(req: NextRequest) {
-  const limited = checkRateLimit(req);
-  if (limited) return limited;
-
   try {
+    const limited = await checkRateLimit(req);
+    if (limited) return limited;
+
     const body = await req.json() as Record<string, unknown>;
     const { name, email, password } = body;
 

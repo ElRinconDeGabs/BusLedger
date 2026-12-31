@@ -8,6 +8,7 @@ import StatsCard from "@/components/dashboard/stats-card";
 import { formatMoney } from "@/lib/display-settings";
 import { useDisplaySettings } from "@/lib/use-display-settings";
 import { ui } from "@/lib/ui";
+import { formatDay } from "@/lib/dates";
 
 type Transaction = {
   id: number; amount: number; description: string;
@@ -47,6 +48,18 @@ export default function DashboardPage() {
 
   return (
     <DashboardShell title="Dashboard" currentPath="/dashboard">
+      {/* First steps */}
+      {!loading && (busitoCount === 0 || txs.length === 0) && (
+        <div className={`${ui.card} p-5`}>
+          <h2 className="text-sm font-semibold text-ink">Primeros pasos</h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
+            <li><Link href="/busitos" className="font-medium text-brand">Registra tu primer busito</Link>{busitoCount > 0 && " ✓"}</li>
+            <li><Link href="/transacciones" className="font-medium text-brand">Anota un ingreso o un gasto</Link>{txs.length > 0 && " ✓"}</li>
+            <li><Link href="/reportes" className="font-medium text-brand">Revisa tus reportes</Link></li>
+          </ol>
+        </div>
+      )}
+
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatsCard title="Busitos" value={String(busitoCount)} subtitle="Unidades" icon="bus" />
@@ -65,7 +78,7 @@ export default function DashboardPage() {
       <MainCharts />
 
       {/* Bottom */}
-      <div className="grid gap-5 xl:grid-cols-[1fr,320px]">
+      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
         {/* Recent transactions */}
         <div className={ui.card}>
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -84,7 +97,7 @@ export default function DashboardPage() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-ink">{tx.description}</p>
                   <p className="text-xs text-muted">
-                    {tx.busito?.name ?? "—"} · {new Date(tx.date).toLocaleDateString("es-PA")}
+                    {tx.busito?.name ?? "—"} · {formatDay(tx.date)}
                   </p>
                 </div>
                 <p className={`shrink-0 text-sm font-semibold tabular-nums ${tx.type === "INGRESO" ? "text-success-700" : "text-danger"}`}>

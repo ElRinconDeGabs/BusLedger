@@ -55,6 +55,7 @@ export type BusitoMinAggregateOutputType = {
   organizationId: number | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type BusitoMaxAggregateOutputType = {
@@ -70,6 +71,7 @@ export type BusitoMaxAggregateOutputType = {
   organizationId: number | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type BusitoCountAggregateOutputType = {
@@ -85,6 +87,7 @@ export type BusitoCountAggregateOutputType = {
   organizationId: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -118,6 +121,7 @@ export type BusitoMinAggregateInputType = {
   organizationId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type BusitoMaxAggregateInputType = {
@@ -133,6 +137,7 @@ export type BusitoMaxAggregateInputType = {
   organizationId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type BusitoCountAggregateInputType = {
@@ -148,6 +153,7 @@ export type BusitoCountAggregateInputType = {
   organizationId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -250,6 +256,7 @@ export type BusitoGroupByOutputType = {
   organizationId: number
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: BusitoCountAggregateOutputType | null
   _avg: BusitoAvgAggregateOutputType | null
   _sum: BusitoSumAggregateOutputType | null
@@ -288,6 +295,7 @@ export type BusitoWhereInput = {
   organizationId?: Prisma.IntFilter<"Busito"> | number
   createdAt?: Prisma.DateTimeFilter<"Busito"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Busito"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Busito"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
@@ -306,6 +314,7 @@ export type BusitoOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
@@ -327,6 +336,7 @@ export type BusitoWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.IntFilter<"Busito"> | number
   createdAt?: Prisma.DateTimeFilter<"Busito"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Busito"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Busito"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
@@ -345,6 +355,7 @@ export type BusitoOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BusitoCountOrderByAggregateInput
   _avg?: Prisma.BusitoAvgOrderByAggregateInput
   _max?: Prisma.BusitoMaxOrderByAggregateInput
@@ -368,6 +379,7 @@ export type BusitoScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.IntWithAggregatesFilter<"Busito"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Busito"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Busito"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Busito"> | Date | string | null
 }
 
 export type BusitoCreateInput = {
@@ -380,6 +392,7 @@ export type BusitoCreateInput = {
   status?: $Enums.BusitoStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutBusitosInput
   organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
@@ -398,6 +411,7 @@ export type BusitoUncheckedCreateInput = {
   organizationId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
 }
 
@@ -411,6 +425,7 @@ export type BusitoUpdateInput = {
   status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
@@ -429,6 +444,7 @@ export type BusitoUncheckedUpdateInput = {
   organizationId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
@@ -445,6 +461,7 @@ export type BusitoCreateManyInput = {
   organizationId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BusitoUpdateManyMutationInput = {
@@ -457,6 +474,7 @@ export type BusitoUpdateManyMutationInput = {
   status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BusitoUncheckedUpdateManyInput = {
@@ -472,6 +490,7 @@ export type BusitoUncheckedUpdateManyInput = {
   organizationId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BusitoListRelationFilter = {
@@ -497,6 +516,7 @@ export type BusitoCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type BusitoAvgOrderByAggregateInput = {
@@ -520,6 +540,7 @@ export type BusitoMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type BusitoMinOrderByAggregateInput = {
@@ -535,6 +556,7 @@ export type BusitoMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type BusitoSumOrderByAggregateInput = {
@@ -674,6 +696,7 @@ export type BusitoCreateWithoutOrganizationInput = {
   status?: $Enums.BusitoStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutBusitosInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
 }
@@ -690,6 +713,7 @@ export type BusitoUncheckedCreateWithoutOrganizationInput = {
   userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
 }
 
@@ -735,6 +759,7 @@ export type BusitoScalarWhereInput = {
   organizationId?: Prisma.IntFilter<"Busito"> | number
   createdAt?: Prisma.DateTimeFilter<"Busito"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Busito"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Busito"> | Date | string | null
 }
 
 export type BusitoCreateWithoutUserInput = {
@@ -747,6 +772,7 @@ export type BusitoCreateWithoutUserInput = {
   status?: $Enums.BusitoStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutBusitoInput
 }
@@ -763,6 +789,7 @@ export type BusitoUncheckedCreateWithoutUserInput = {
   organizationId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutBusitoInput
 }
 
@@ -802,6 +829,7 @@ export type BusitoCreateWithoutTransactionsInput = {
   status?: $Enums.BusitoStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutBusitosInput
   organization: Prisma.OrganizationCreateNestedOneWithoutBusitosInput
 }
@@ -819,6 +847,7 @@ export type BusitoUncheckedCreateWithoutTransactionsInput = {
   organizationId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BusitoCreateOrConnectWithoutTransactionsInput = {
@@ -847,6 +876,7 @@ export type BusitoUpdateWithoutTransactionsInput = {
   status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
 }
@@ -864,6 +894,7 @@ export type BusitoUncheckedUpdateWithoutTransactionsInput = {
   organizationId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BusitoCreateManyOrganizationInput = {
@@ -878,6 +909,7 @@ export type BusitoCreateManyOrganizationInput = {
   userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BusitoUpdateWithoutOrganizationInput = {
@@ -890,6 +922,7 @@ export type BusitoUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutBusitosNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
 }
@@ -906,6 +939,7 @@ export type BusitoUncheckedUpdateWithoutOrganizationInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
@@ -921,6 +955,7 @@ export type BusitoUncheckedUpdateManyWithoutOrganizationInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BusitoCreateManyUserInput = {
@@ -935,6 +970,7 @@ export type BusitoCreateManyUserInput = {
   organizationId: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type BusitoUpdateWithoutUserInput = {
@@ -947,6 +983,7 @@ export type BusitoUpdateWithoutUserInput = {
   status?: Prisma.EnumBusitoStatusFieldUpdateOperationsInput | $Enums.BusitoStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusitosNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutBusitoNestedInput
 }
@@ -963,6 +1000,7 @@ export type BusitoUncheckedUpdateWithoutUserInput = {
   organizationId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutBusitoNestedInput
 }
 
@@ -978,6 +1016,7 @@ export type BusitoUncheckedUpdateManyWithoutUserInput = {
   organizationId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1024,6 +1063,7 @@ export type BusitoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Busito$transactionsArgs<ExtArgs>
@@ -1043,6 +1083,7 @@ export type BusitoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["busito"]>
@@ -1060,6 +1101,7 @@ export type BusitoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["busito"]>
@@ -1077,9 +1119,10 @@ export type BusitoSelectScalar = {
   organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type BusitoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "plateNumber" | "capacity" | "model" | "year" | "status" | "userId" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["busito"]>
+export type BusitoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "plateNumber" | "capacity" | "model" | "year" | "status" | "userId" | "organizationId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["busito"]>
 export type BusitoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1115,6 +1158,7 @@ export type $BusitoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     organizationId: number
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["busito"]>
   composites: {}
 }
@@ -1553,6 +1597,7 @@ export interface BusitoFieldRefs {
   readonly organizationId: Prisma.FieldRef<"Busito", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Busito", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Busito", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Busito", 'DateTime'>
 }
     
 

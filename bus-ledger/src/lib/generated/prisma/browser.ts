@@ -37,3 +37,8 @@ export type Busito = Prisma.BusitoModel
  * 
  */
 export type Transaction = Prisma.TransactionModel
+/**
+ * Model RateLimit
+ * 
+ */
+export type RateLimit = Prisma.RateLimitModel

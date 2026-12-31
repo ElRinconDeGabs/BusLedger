@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
-import { AUTH_COOKIE } from "@/lib/server/getAuth";
+import { AUTH_COOKIE, getUserIdFromToken } from "@/lib/server/getAuth";
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.cookies.get(AUTH_COOKIE)?.value;
-    if (!token) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-    if (!process.env.JWT_SECRET) return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET) as { userId: number };
+    const userId = await getUserIdFromToken(req);
+    if (!userId) {
+      // Borra la cookie de una sesión vencida o dada de baja para poder volver a /login
+      const res = NextResponse.json({ error: "No autenticado" }, { status: 401 });
+      res.cookies.delete(AUTH_COOKIE);
+      return res;
+    }
 
     const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
+      where: { id: userId },
       select: {
         id: true,
         name: true,
@@ -37,7 +38,8 @@ export async function GET(req: NextRequest) {
       locale: user.locale,
       currency: user.currency,
     });
-  } catch {
-    return NextResponse.json({ error: "Token inválido" }, { status: 401 });
+  } catch (error) {
+    console.error("Error getting profile:", error);
+    return NextResponse.json({ error: "Error interno" }, { status: 500 });
   }
 }

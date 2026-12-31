@@ -2,17 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getUserIdFromToken } from "@/lib/server/getAuth";
-
-function validatePassword(pw: string): string | null {
-  if (pw.length < 8) return "La contraseña debe tener al menos 8 caracteres";
-  if (pw.length > 100) return "La contraseña no puede superar los 100 caracteres";
-  if (!/[A-Za-z]/.test(pw)) return "La contraseña debe contener al menos una letra";
-  if (!/[0-9]/.test(pw)) return "La contraseña debe contener al menos un número";
-  return null;
-}
+import { validatePassword } from "@/lib/server/validation";
 
 export async function POST(req: NextRequest) {
-  const userId = getUserIdFromToken(req);
+  const userId = await getUserIdFromToken(req);
   if (!userId) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {

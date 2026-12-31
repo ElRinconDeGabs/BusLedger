@@ -1,40 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { getUserContext } from "@/lib/server/getAuth";
+import { requireAdmin } from "@/lib/server/getAuth";
+import { EMAIL_RE, validatePassword } from "@/lib/server/validation";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function validatePassword(pw: string): string | null {
-  if (pw.length < 8) return "La contraseña debe tener al menos 8 caracteres";
-  if (pw.length > 100) return "La contraseña no puede superar los 100 caracteres";
-  if (!/[A-Za-z]/.test(pw)) return "La contraseña debe contener al menos una letra";
-  if (!/[0-9]/.test(pw)) return "La contraseña debe contener al menos un número";
-  return null;
-}
-
-function requireAdmin(req: NextRequest) {
-  const ctx = getUserContext(req);
-  if (!ctx) return { error: NextResponse.json({ error: "No autenticado" }, { status: 401 }), ctx: null };
-  if (ctx.role !== "ADMIN") return { error: NextResponse.json({ error: "Acceso denegado" }, { status: 403 }), ctx: null };
-  return { error: null, ctx };
-}
+const USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  createdAt: true,
+  _count: { select: { busitos: { where: { deletedAt: null } }, transactions: true } },
+} as const;
 
 export async function GET(req: NextRequest) {
-  const { error, ctx } = requireAdmin(req);
+  const { error, ctx } = await requireAdmin(req);
   if (error) return error;
 
   try {
     const users = await prisma.user.findMany({
-      where: { organizationId: ctx!.organizationId },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        _count: { select: { busitos: true, transactions: true } },
-      },
+      where: { organizationId: ctx.organizationId, deletedAt: null },
+      select: USER_SELECT,
       orderBy: { createdAt: "asc" },
     });
 
@@ -46,15 +32,19 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { error, ctx } = requireAdmin(req);
+  const { error, ctx } = await requireAdmin(req);
   if (error) return error;
 
   try {
-    const body = await req.json() as Record<string, unknown>;
-    const { name, email, password, role } = body;
+    const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    const { email, password, role } = body;
+    const name = String(body.name ?? "").trim();
 
     if (!name || !email || !password) {
       return NextResponse.json({ error: "Nombre, correo y contraseña son requeridos" }, { status: 400 });
+    }
+    if (name.length < 2 || name.length > 100) {
+      return NextResponse.json({ error: "El nombre debe tener entre 2 y 100 caracteres" }, { status: 400 });
     }
 
     const emailStr = String(email).toLowerCase().trim();
@@ -66,28 +56,27 @@ export async function POST(req: NextRequest) {
     if (pwError) return NextResponse.json({ error: pwError }, { status: 400 });
 
     const existing = await prisma.user.findUnique({ where: { email: emailStr } });
-    if (existing) return NextResponse.json({ error: "Ya existe un usuario con ese correo" }, { status: 400 });
+    const reactivate = existing?.deletedAt && existing.organizationId === ctx.organizationId;
+    if (existing && !reactivate) {
+      return NextResponse.json({ error: "Ya existe un usuario con ese correo" }, { status: 400 });
+    }
 
-    const user = await prisma.user.create({
-      data: {
-        name: String(name).trim(),
-        email: emailStr,
-        password: await bcrypt.hash(String(password), 10),
-        organizationId: ctx!.organizationId,
-        role: role === "ADMIN" ? "ADMIN" : "USER",
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        _count: { select: { busitos: true, transactions: true } },
-      },
-    });
+    const data = {
+      name,
+      password: await bcrypt.hash(String(password), 10),
+      role: role === "ADMIN" ? ("ADMIN" as const) : ("USER" as const),
+    };
+
+    // Un usuario dado de baja en esta organización se reactiva con su historial
+    const user = existing
+      ? await prisma.user.update({ where: { id: existing.id }, data: { ...data, deletedAt: null }, select: USER_SELECT })
+      : await prisma.user.create({ data: { ...data, email: emailStr, organizationId: ctx.organizationId }, select: USER_SELECT });
 
     return NextResponse.json(user, { status: 201 });
   } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      return NextResponse.json({ error: "Ya existe un usuario con ese correo" }, { status: 400 });
+    }
     console.error("Error creating user:", error);
     return NextResponse.json({ error: "Error al crear usuario" }, { status: 500 });
   }
